@@ -1,15 +1,9 @@
-
-SafeHub — Dane: Historie z życia (36) + Test P/F i Egzamin Łączony
-
-
-
-
 // =========================================================================
 // SafeHub — Historie z życia (36 scenariuszy) + Test P/F (20) + Egzamin Łączony (25)
 // =========================================================================
 window.SAFEHUB_DATA = window.SAFEHUB_DATA || {};
 window.SAFEHUB_DATA.quizzes = window.SAFEHUB_DATA.quizzes || [];
-​
+
 window.SAFEHUB_DATA.historie = [
   { id: "s1", title: "1. Zablokowane wyjście ewakuacyjne w magazynku", tag: "BHP • PPOŻ", intro: "Na korytarzu przy drzwiach ewakuacyjnych ktoś ustawił trzy ciężkie palety z papierem do drukarki i zasłonił gaśnicę, tłumacząc, że „to tylko na dwa dni”.", options: [
     { t: "Zostawiam, skoro za dwa dni mają to zabrać.", ok: false, fb: "Droga ewakuacyjna i dostęp do gaśnicy (min. 1 m) muszą być wolne w każdej sekundzie." },
@@ -165,7 +159,7 @@ window.SAFEHUB_DATA.historie = [
     { t: "Wyjaśniam, że mobbing wymaga uporczywego i długotrwałego nękania/poniżania (art. 94³ KP); pojedyncza, merytoryczna uwaga jest prawem przełożonego.", ok: true, fb: "Precyzyjne rozróżnienie między mobbingiem a normalnym zarządzaniem." }
   ]}
 ];
-​
+
 // Rejestracja Testu Prawda / Fałsz (20 pytań)
 window.SAFEHUB_DATA.quizzes.push({
   key: "tf",
@@ -181,5 +175,42 @@ window.SAFEHUB_DATA.quizzes.push({
     { q: "Badania kontrolne lekarskie są obowiązkowe po zwolnieniu chorobowym trwającym dłużej niż 30 dni.", a: true, exp: "Prawda — wynikają wprost z art. 229 Kodeksu pracy." },
     { q: "W apteczce zakładowej (DIN 13157) należy trzymać zapas tabletek przeciwbólowych dla pracowników.", a: false, exp: "Fałsz! W apteczce zakładowej nie wolno przechowywać leków doustnych." },
     { q: "Płonący olej na patelni (pożar grupy F) najlepiej szybko zalać zimną wodą.", a: false, exp: "Fałsz! Zalanie płonącego tłuszczu wodą powoduje gwałtowny wyrzut płomieni." },
-    { q: "Srebrna strona folii NRC
+    { q: "Srebrna strona folii NRC (koca ratunkowego) skierowana do ciała chroni poszkodowanego przed wychłodzeniem.", a: true, exp: "Prawda — srebrna do ciała grzeje, złota do ciała chroni przed przegrzaniem." },
+    { q: "Wypadek zbiorowy to taki, w którym poszkodowane zostały co najmniej dwie osoby w tym samym zdarzeniu.", a: true, exp: "Prawda — definicja ustawowa wypadku zbiorowego." },
+    { q: "RODO chroni również dane osobowe właścicieli jednoosobowych działalności gospodarczych (JDG).", a: true, exp: "Prawda — JDG to osoba fizyczna, w przeciwieństwie do spółki z o.o. czy S.A." },
+    { q: "Dane spseudonimizowane (z oddzielnym kluczem) przestają być danymi osobowymi i nie podlegają RODO.", a: false, exp: "Fałsz! Tylko nieodwracalna anonimizacja wyłącza dane spod RODO." },
+    { q: "Zgoda jest jedyną legalną podstawą przetwarzania danych osobowych w RODO.", a: false, exp: "Fałsz! Art. 6 RODO wymienia 6 równorzędnych podstaw (m.in. umowa, obowiązek prawny, interes publiczny)." },
+    { q: "Naruszenie ochrony danych powodujące ryzyko dla praw osób zgłasza się do Prezesa UODO maksymalnie w ciągu 72 godzin.", a: true, exp: "Prawda — art. 33 RODO." },
+    { q: "Samo przechowywanie pliku z danymi na dysku (bez jego otwierania) jest już przetwarzaniem danych w rozumieniu RODO.", a: true, exp: "Prawda — definicja przetwarzania obejmuje również przechowywanie i usuwanie." },
+    { q: "Informacja o stanie zdrowia lub niepełnosprawności to dana szczególnej kategorii (art. 9 RODO).", a: true, exp: "Prawda — podlega zaostrzonej ochronie." },
+    { q: "W Polsce dziecko może samodzielnie wyrazić zgodę na przetwarzanie danych w mediach społecznościowych od 16. roku życia.", a: true, exp: "Prawda — poniżej 16 lat zgodę wyraża rodzic lub opiekun prawny." },
+    { q: "Prawo do bycia zapomnianym (art. 17) zmusza firmę do natychmiastowego skasowania faktury VAT na żądanie klienta.", a: false, exp: "Fałsz! Obowiązek prawny przechowywania dokumentacji podatkowej wyłącza prawo do usunięcia." },
+    { q: "Służba BHP jest obowiązkowa u pracodawcy zatrudniającego powyżej 100 pracowników.", a: true, exp: "Prawda — a Komisja BHP powyżej 250 pracowników." },
+    { q: "Podczas napadu padaczkowego należy włożyć poszkodowanemu twardy przedmiot między zęby.", a: false, exp: "Fałsz! To szkodliwy mit — niczego nie wkładamy do ust poszkodowanego." }
+  ]
+});
 
+// Rejestracja Egzaminu Łączonego (25 pytań ze wszystkich modułów)
+(function registerMixedExam() {
+  const byKey = key => (window.SAFEHUB_DATA.quizzes.find(q => q.key === key) || { questions: [] }).questions;
+  const bhp = byKey("bhp");
+  const rodo = byKey("rodo");
+  const ext = byKey("ext");
+  const mixQuestions = [
+    bhp[0], rodo[2], bhp[5], rodo[5], bhp[7],
+    rodo[8], bhp[11], rodo[10], bhp[12], rodo[14],
+    bhp[16], rodo[16], bhp[18], rodo[18], bhp[20],
+    rodo[19], bhp[22], rodo[21], bhp[23], rodo[23],
+    ext[3], ext[5], ext[8], ext[9], ext[13]
+  ].filter(Boolean);
+
+  if (mixQuestions.length) {
+    window.SAFEHUB_DATA.quizzes.push({
+      key: "mix",
+      navLabel: "🏆 Egzamin Łączony (25)",
+      title: "Egzamin Łączony: BHP + RODO + Compliance (25 pytań)",
+      isTF: false,
+      questions: mixQuestions
+    });
+  }
+})();
