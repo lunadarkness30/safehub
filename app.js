@@ -98,11 +98,27 @@ function toast(msg) {
 // =========================================================================
 // 2. DYNAMICZNE MENU BOCZNE I POSTĘP
 // =========================================================================
+const collapsedGroups = {};
+
 function buildNav() {
   if (!navEl) return;
 
-  const groupHtml = (title, itemsHtml) =>
-    itemsHtml ? `<div class="nav-group"><div class="nav-group-title">${title}</div>${itemsHtml}</div>` : "";
+  const groupHtml = (groupId, title, itemsHtml, defaultCollapsed = true) => {
+    if (!itemsHtml) return "";
+    const isCollapsed =
+      collapsedGroups[groupId] !== undefined ? collapsedGroups[groupId] : defaultCollapsed;
+    return `
+      <div class="nav-group ${isCollapsed ? "collapsed" : ""}" data-group="${groupId}">
+        <button class="nav-group-toggle" type="button" data-toggle-group="${groupId}">
+          <span>${title}</span>
+          <span class="nav-chevron">▾</span>
+        </button>
+        <div class="nav-group-body">
+          ${itemsHtml}
+        </div>
+      </div>
+    `;
+  };
 
   const modBtn = (key, mod) => `
     <button class="nav-item" data-view="${key}">
@@ -132,14 +148,25 @@ function buildNav() {
   `).join("");
 
   navEl.innerHTML = [
-    groupHtml("Start", `<button class="nav-item" data-view="home"><span>🏠 Strona główna</span></button>`),
-    groupHtml(`Część 1: BHP (${Object.keys(MODULES_BHP).length})`, bhpHtml),
-    groupHtml(`Część 2: RODO (${Object.keys(MODULES_RODO).length})`, rodoHtml),
-    groupHtml(`Część 3: Moduły rozszerzone (${Object.keys(MODULES_EXT).length})`, extHtml + glossHtml),
-    groupHtml("Dodatkowe moduły", extraHtml),
-    groupHtml("Praktyka", storiesHtml),
-    groupHtml("Testy i Raport", quizzesHtml + `<button class="nav-item" data-view="report"><span>📄 Raport i Podsumowanie</span></button>`)
+    `<div class="nav-group"><button class="nav-item" data-view="home"><span>🏠 Strona główna</span></button></div>`,
+    groupHtml("bhp", `Część 1: BHP (${Object.keys(MODULES_BHP).length})`, bhpHtml, true),
+    groupHtml("rodo", `Część 2: RODO (${Object.keys(MODULES_RODO).length})`, rodoHtml, true),
+    groupHtml("ext", `Część 3: Rozszerzone (${Object.keys(MODULES_EXT).length})`, extHtml + glossHtml, true),
+    groupHtml("extra", "Dodatkowe moduły", extraHtml, true),
+    groupHtml("stories", "Praktyka", storiesHtml, false),
+    groupHtml("tests", "Testy i Raport", quizzesHtml + `<button class="nav-item" data-view="report"><span>📄 Raport i Podsumowanie</span></button>`, false)
   ].join("");
+
+  navEl.querySelectorAll(".nav-group-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.toggleGroup;
+      const group = btn.closest(".nav-group");
+      if (!group) return;
+      const willCollapse = !group.classList.contains("collapsed");
+      group.classList.toggle("collapsed", willCollapse);
+      collapsedGroups[id] = willCollapse;
+    });
+  });
 
   navEl.querySelectorAll(".nav-item").forEach(btn => {
     btn.addEventListener("click", () => go(btn.dataset.view));
