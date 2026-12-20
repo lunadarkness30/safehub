@@ -261,6 +261,9 @@ function renderHome() {
   const readCount = READ_KEYS.filter(k => state.read[k]).length;
   const totalQuestions = QUIZ_DEFS.reduce((acc, q) => acc + (q.questions ? q.questions.length : 0), 0);
   const firstKey = Object.keys(ALL_MODULES)[0];
+  const partsCount = [MODULES_BHP, MODULES_RODO, MODULES_EXT, MODULES_EXTRA].filter(
+    grp => Object.keys(grp).length > 0
+  ).length;
 
   container.innerHTML = `
     <div class="card">
@@ -268,6 +271,7 @@ function renderHome() {
       <h1>BHP, RODO i Compliance — Kurs Interaktywny</h1>
       <p class="muted">Nowoczesna baza wiedzy podzielona na osobne moduły tematyczne, encyklopedię pojęć, scenariusze z życia oraz testy końcowe. Cały postęp zapisuje się lokalnie w przeglądarce.</p>
       <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num">${partsCount}</div><div class="stat-lbl">Części kursu</div></div>
         <div class="stat-card"><div class="stat-num">${Object.keys(ALL_MODULES).length}</div><div class="stat-lbl">Modułów wiedzy</div></div>
         <div class="stat-card"><div class="stat-num">${GLOSSARY.length}</div><div class="stat-lbl">Haseł w encyklopedii</div></div>
         <div class="stat-card"><div class="stat-num">${STORIES.length}</div><div class="stat-lbl">Historii z życia</div></div>
