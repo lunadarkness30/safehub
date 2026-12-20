@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeHub — Platforma BHP, RODO i Compliance</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="mobile-bar">
+    <strong>SafeHub</strong>
+    <button class="side-btn" style="width:auto;padding:6px 12px;" id="mobileMenuBtn">☰ Menu</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-badge">SH</div>
+          <div>SafeHub<br><span style="font-size:11px;font-weight:500;color:#94a3b8;">BHP • RODO • Compliance</span></div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-label">
+            <span>Postęp całego kursu</span>
+            <strong id="globalPct">0%</strong>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="globalBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu jest generowane dynamicznie z plików data/*.js -->
+      <nav id="dynamicNav"></nav>
+
+      <div class="sidebar-footer">
+        <button class="side-btn" id="themeToggle">🌙 Przełącz motyw (Jasny/Ciemny)</button>
+        <button class="side-btn" id="exportStateBtn">💾 Eksportuj postęp (JSON)</button>
+        <button class="side-btn" id="importStateBtn">📂 Importuj postęp (JSON)</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;">
+        <button class="side-btn danger" id="openReset">↺ Resetuj cały postęp</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content-wrap" id="viewContainer"></div>
+    </main>
+  </div>
+
+  <!-- Modal potwierdzenia resetu -->
+  <div class="modal-bg" id="resetModal">
+    <div class="modal-box">
+      <h2 style="margin-top:0;color:var(--bad);">Zresetować cały postęp?</h2>
+      <p class="muted">Spowoduje to wyczyszczenie zapisanych przeczytanych modułów, ukończonych historii z życia i wszystkich wyników testów.</p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-outline" id="cancelReset">Anuluj</button>
+        <button class="btn" style="background:var(--bad);color:#fff;" id="confirmReset">Tak, wyczyść</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Osobne pliki z treścią (łatwo dodawać nowe, np. data/cyber.js!) -->
+  <script src="data/bhp.js"></script>
+  <script src="data/rodo.js"></script>
+  <script src="data/rozszerzone.js"></script>
+  <script src="data/historie.js"></script>
+  <script src="data/encyklopedia.js"></script>
+  <!-- Silnik aplikacji -->
+  <script src="app.js"></script>
+</body>
+</html>
