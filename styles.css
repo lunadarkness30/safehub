@@ -148,6 +148,12 @@ th { background: var(--bg-subtle); font-weight: 700; color: var(--primary); }
 
 .gloss-tip:hover::after, .gloss-tip:focus::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+ .gloss-tip:hover::after, .gloss-tip:focus::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.table-wrap .gloss-tip::after { bottom: auto; top: calc(100% + 8px); }
+
+.tag { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); border: 1px solid rgba(20, 184, 166, 0.3); } /* ... existing code ... */
+
 .tag { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); border: 1px solid rgba(20, 184, 166, 0.3); }
 
 .story-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
