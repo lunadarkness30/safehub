@@ -1,4 +1,3 @@
-
 // =========================================================================
 // SafeHub — Moduły RODO (2.1–2.6) + Test RODO Zaawansowany (25 pytań)
 // =========================================================================
@@ -137,8 +136,29 @@ window.SAFEHUB_DATA.rodo = {
         <li><strong>Naruszenie dostępności:</strong> trwała utrata dostępu do danych (np. atak ransomware bez sprawnej kopii zapasowej).</li>
       </ol>
       <div class="info-box warn"><strong>Procedura po incydencie (art. 33–34):</strong> (1) Natychmiastowe zgłoszenie do IOD/przełożonego i zabezpieczenie śladów, (2) analiza ryzyka, (3) zgłoszenie do <strong>PUODO w ciągu 72 godzin</strong> (gdy istnieje ryzyko naruszenia praw/wolności), (4) zawiadomienie poszkodowanych osób fizycznych (gdy ryzyko jest <strong>wysokie</strong>), (5) wpis do wewnętrznego rejestru naruszeń (zawsze!).</div>
-      <h2>2. Monitoring wizyjny (CCTV) i wizerunek</h2>
-      <p>Monitoring musi być <strong>jawny</strong> (czytelne tabliczki informacyjne), ograniczony do niezbędnego celu (np. bezpieczeństwo mienia/osób — nigdy w toaletach czy szatniach), z jasnym okresem retencji (w Kodeksie pracy maks. <strong>3 miesiące</strong>, chyba że nagranie stanowi dowód w postępowaniu). Publikując zdjęcia z wydarzeń/interwencji w internecie, zamazujemy twarze postronnych osób i tablice rejestracyjne.</p>
+
+      <h2>2. Monitoring wizyjny (CCTV) w zakładzie pracy i w przestrzeni publicznej</h2>
+      <p class="muted">Wizerunek osoby na nagraniu z kamery jest daną osobową w rozumieniu RODO. Stosowanie monitoringu wymaga spełnienia ścisłych wymogów prawnych (m.in. <strong>art. 22² Kodeksu pracy</strong>, <strong>art. 6 ust. 1 lit. c/e/f RODO</strong>).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Obszar</th><th>Zasady i ograniczenia prawne</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Dopuszczalne cele (KP)</strong></td><td>Zapewnienie bezpieczeństwa pracowników, ochrona mienia, kontrola produkcji oraz zachowanie w tajemnicy informacji, których ujawnienie mogłoby narazić pracodawcę na szkodę. <strong>Monitoring NIE może służyć do kontroli czasu pracy czy wydajności!</strong></td></tr>
+            <tr><td><strong>Miejsca ZAKAZANE</strong></td><td>Toalety, szatnie, stołówki, palarnie oraz pomieszczenia udostępniane zakładowej organizacji związkowej (chyba że w wyjątkowych sytuacjach uzasadnionych bezpieczeństwem i z zastosowaniem technik uniemożliwiających rozpoznanie osób).</td></tr>
+            <tr><td><strong>Zakaz dźwięku (audio)</strong></td><td>Standardowy monitoring wizyjny (CCTV) <strong>nie może rejestrować dźwięku</strong> (rozmów). Nagrywanie foniczne jest uznawane za nadmiarowe i narusza tajemnicę komunikacji.</td></tr>
+            <tr><td><strong>Okres przechowywania (retencja)</strong></td><td>Maksymalnie <strong>3 miesiące</strong> od dnia nagrania. Wyjątek: gdy nagranie stanowi dowód w postępowaniu (np. kradzież, wypadek) — wtedy termin ulega przedłużeniu do prawomocnego zakończenia sprawy. Po tym czasie dane muszą zostać nadpisane lub trwale usunięte.</td></tr>
+            <tr><td><strong>Obowiązek informacyjny</strong></td><td>Czytelne <strong>tabliczki ostrzegawcze</strong> (piktogram kamery + kto jest ADO + cel + kontakt/odsyłacz do pełnej klauzuli RODO) umieszczone przed wejściem na obszar monitorowany — najpóźniej 1 dzień przed uruchomieniem kamer. Pracowników informuje się dodatkowo pisemnie <strong>2 tygodnie przed uruchomieniem</strong>.</td></tr>
+            <tr><td><strong>Dostęp i udostępnianie nagrań</strong></td><td>Dostęp wyłącznie dla osób posiadających pisemne <strong>upoważnienie od ADO</strong>. Nagrania udostępnia się wyłącznie uprawnionym organom (Policja, sąd, prokuratura) lub osobom fizycznym w granicach ich praw (z <strong>anonimizacją/zamazaniem twarzy</strong> osób trzecich).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info-box teal">
+        <strong>Publikacja wizerunku i inne formy monitoringu (art. 22³ KP):</strong>
+        <ul class="clean" style="margin-top:8px;">
+          <li><strong>Zdjęcia w internecie / mediach społecznościowych:</strong> przed publikacją zdjęć z wydarzeń lub interwencji zamazujemy twarze postronnych osób oraz tablice rejestracyjne pojazdów.</li>
+          <li><strong>Monitoring poczty służbowej i GPS:</strong> pracodawca może kontrolować służbową skrzynkę e-mail lub lokalizator GPS w aucie służbowym wyłącznie wtedy, gdy jest to niezbędne do organizacji pracy lub właściwego użytkowania narzędzi — <strong>bez naruszania tajemnicy korespondencji prywatnej</strong>.</li>
+        </ul>
+      </div>
     `
   }
 };
@@ -172,7 +192,7 @@ window.SAFEHUB_DATA.quizzes.push({
     { q: "Kiedy Administrator musi zawiadomić o wycieku danych także poszkodowane osoby fizyczne (art. 34)?", opts: ["Gdy naruszenie może powodować WYSOKIE ryzyko naruszenia ich praw lub wolności", "Zawsze, nawet przy drobnej literówce", "Nigdy — wystarczy poinformować PUODO", "Dopiero po 30 dniach"], a: 0, exp: "Wysokie ryzyko (np. wyciek PESEL, haseł, danych bankowych/medycznych) wymaga powiadomienia osób." },
     { q: "Co jest wymagane do legalnego transferu danych do państwa trzeciego spoza EOG bez decyzji o adekwatności?", opts: ["Odpowiednie zabezpieczenia, np. Standardowe Klauzule Umowne (SCC)", "Zwykłe potwierdzenie ustne", "Wystarczy użyć przeglądarki Chrome", "Transfer poza EOG jest całkowicie niemożliwy"], a: 0, exp: "Przekazywanie poza EOG wymaga decyzji (np. DPF) lub zabezpieczeń takich jak SCC." },
     { q: "Ile maksymalnie (co do zasady w Kodeksie pracy) można przechowywać nagrania z monitoringu w zakładzie pracy?", opts: ["Do 3 miesięcy od dnia nagrania (chyba że stanowią dowód w postępowaniu)", "Bezterminowo", "Minimum 5 lat", "Do 24 godzin"], a: 0, exp: "Art. 22² KP określa limit 3 miesięcy, po czym nagrania muszą być nadpisane/usunięte." },
-    { q: "W jakich pomieszczeniach w zakładzie pracy monitoring wizyjny jest co do zasady zakazany?", opts: ["W toaletach, szatniach, stołówkach i palarniach (oraz pomieszczeniach związków zawodowych)", "W recepcji i na korytarzu", "Na parkingu zewnętrznym", "Przy bramie wjazdowej"], a: 0, exp: "Ochrona prywatności i godności pracowników wyklucza kamery w pomieszczeniach sanitarnych i socjalnych." },
+    { q: "W jakich pomieszczeniach w zakładzie pracy monitoring wizyjny jest co do zasady zakazany?", opts: ["W toaletach, szatniach, stołówkach i palarniach (oraz pomieszczeniach związków zawodowych)", "W recepcji i na korytarzu", "Na parkingu zewnętrznym", "Przy bramie wjazdowej"], a: 0, exp: "Ochrona prywatności i godności wyklucza kamery w pomieszczeniach sanitarnych i socjalnych." },
     { q: "Wysłanie masowego maila do 50 osób z adresami w polu DW zamiast UDW stanowi naruszenie:", opts: ["Poufności danych osobowych", "Wyłącznie ergonomii", "Prawa budowlanego", "Dostępności łącza"], a: 0, exp: "Nieuprawnione ujawnienie adresów e-mail innym odbiorcom to naruszenie poufności." },
     { q: "Od jakiego progu zatrudnienia prowadzenie Rejestru Czynności Przetwarzania (RCP) jest bezwzględnie obowiązkowe?", opts: ["Od 250 pracowników (a poniżej również, gdy przetwarzanie nie jest sporadyczne — czyli w praktyce niemal zawsze)", "Od 1000 pracowników", "Tylko w bankach", "RCP nie jest wymagane w Polsce"], a: 0, exp: "Art. 30 ust. 5 RODO ustanawia próg 250 osób, ale wyjątek nie obejmuje regularnego przetwarzania (np. kadr)." }
   ]
