@@ -1,6 +1,6 @@
 // =========================================================================
 // SafeHub — Cyberbezpieczeństwo (Poziom Akademicki / Praktyczny)
-// Blok A: Fundamenty, Architektura i Kryptografia (4.1 – 4.5)
+// Blok A: Fundamenty, Architektura i Kryptografia (4.1 – 4.5 — ROZBUDOWANE)
 // =========================================================================
 window.SAFEHUB_DATA = window.SAFEHUB_DATA || {};
 window.SAFEHUB_DATA.extra = window.SAFEHUB_DATA.extra || {};
@@ -15,40 +15,41 @@ Object.assign(window.SAFEHUB_DATA.extra, {
     nextView: "cyber_2",
     nextLabel: "Dalej: 4.2 Kryptografia w praktyce →",
     html: `
-      <p class="muted">Nowoczesne cyberbezpieczeństwo nie polega na budowaniu jednego „grubego muru” (perimeter security), lecz na wielowarstwowej architekturze zakładającej, że naruszenie może nastąpić z zewnątrz <strong>i z wewnątrz sieci</strong>.</p>
-      <h2>1. Triada CIA + rozszerzenie AAA</h2>
+      <p class="muted">Nowoczesne cyberbezpieczeństwo nie polega na budowaniu jednego „grubego muru” (<em>perimeter security</em>), lecz na wielowarstwowej architekturze zakładającej, że naruszenie może nastąpić z zewnątrz <strong>i z wewnątrz sieci</strong> (zasada <em>Assume Breach</em>).</p>
+      <h2>1. Triada CIA + rozszerzenia (Parkerians Hexad &amp; AAA)</h2>
       <ul class="clean">
-        <li><strong>Confidentiality (Poufność):</strong> dostęp do danych tylko dla uprawnionych (szyfrowanie, kontrola dostępu).</li>
-        <li><strong>Integrity (Integralność):</strong> gwarancja niezmienności danych (hashe SHA-256/3, HMAC, podpisy cyfrowe).</li>
-        <li><strong>Availability (Dostępność):</strong> ciągłość działania systemów (redundancja, DDoS protection, backup 3-2-1).</li>
-        <li><strong>AAA:</strong> <em>Authentication</em> (kim jesteś?), <em>Authorization</em> (co wolno Ci robić?), <em>Accounting</em> (audit log — co, kiedy i skąd zrobiłeś?).</li>
+        <li><strong>Confidentiality (Poufność):</strong> dostęp do danych wyłącznie dla uprawnionych (szyfrowanie w spoczynku <em>at rest</em>, w tranzycie <em>in transit</em> i w użyciu <em>in use</em> — np. Confidential Computing / SGX).</li>
+        <li><strong>Integrity (Integralność):</strong> gwarancja niezmienności danych i kodu (funkcje skrótu SHA-256/SHA-3, kody HMAC, podpisy cyfrowe, WORM).</li>
+        <li><strong>Availability (Dostępność):</strong> ciągłość działania systemów (redundancja, load balancing, DDoS protection, backup <strong>3-2-1-1-0</strong> — w tym 1 kopia <em>immutable/air-gapped</em> i 0 błędów przy testowym odtwarzaniu).</li>
+        <li><strong>AAA:</strong> <em>Authentication</em> (uwierzytelnianie — kim jesteś?), <em>Authorization</em> (autoryzacja — co wolno Ci robić?), <em>Accounting</em> (rozliczalność / audit log — co, kiedy, skąd i z jakim skutkiem zrobiłeś?).</li>
+        <li><strong>Model Parkera (Hexad):</strong> rozszerza CIA o <em>Possession/Control</em> (utrata nośnika nawet zaszyfrowanego), <em>Authenticity</em> (autentyczność źródła) i <em>Utility</em> (użyteczność — np. utracony klucz do własnej zaszyfrowanej bazy!).</li>
       </ul>
-      <h2>2. Zero Trust Architecture &amp; Defense in Depth</h2>
+      <h2>2. Zero Trust Architecture (NIST SP 800-207) &amp; Defense in Depth</h2>
       <div class="grid-2">
         <div class="info-box">
-          <strong>Zero Trust (NIST SP 800-207)</strong>
-          <p class="muted">Zasada <em>„Never trust, always verify”</em>. Brak domyślnego zaufania wynikającego z lokalizacji w sieci LAN/VPN. Każde żądanie jest uwierzytelniane, autoryzowane i szyfrowane (mikrosegmentacja + least privilege).</p>
+          <strong>Zero Trust (ZTA)</strong>
+          <p class="muted">Zasada <em>„Never trust, always verify”</em>. Brak domyślnego zaufania wynikającego z lokalizacji w sieci LAN/VPN. Architektura dzieli się na <strong>Policy Engine (PE)</strong>, <strong>Policy Administrator (PA)</strong> i <strong>Policy Enforcement Point (PEP)</strong>. Każde żądanie jest oceniane kontekstowo (tożsamość, stan urządzenia/posture, lokalizacja, ryzyko sesji).</p>
         </div>
         <div class="info-box teal">
           <strong>Defense in Depth (Obrona w głąb)</strong>
-          <p class="muted">Niezależne warstwy ochrony: fizyczna → sieciowa (Firewall/IDS) → host (EDR/hardening) → aplikacja (WAF/walidacja) → dane (szyfrowanie) → człowiek (szkolenia).</p>
+          <p class="muted">Niezależne warstwy ochrony — jeśli jedna zawiedzie, kolejna zatrzymuje atak: fizyczna (kontrola dostępu) → sieciowa (Firewall/IDS/mikrosegmentacja) → host (EDR/hardening) → aplikacja (WAF/walidacja) → dane (szyfrowanie/DLP) → człowiek (szkolenia/OPSEC).</p>
         </div>
       </div>
       <h2>3. Modelowanie zagrożeń: STRIDE &amp; DREAD</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Litera</th><th>Zagrożenie (STRIDE)</th><th>Narusza właściwość</th><th>Przykład zabezpieczenia</th></tr></thead>
+          <thead><tr><th>Litera</th><th>Zagrożenie (STRIDE)</th><th>Narusza właściwość</th><th>Przykład ataku i zabezpieczenia</th></tr></thead>
           <tbody>
-            <tr><td><strong>S</strong></td><td>Spoofing (podszywanie)</td><td>Authentication</td><td>MFA, certyfikaty mTLS</td></tr>
-            <tr><td><strong>T</strong></td><td>Tampering (modyfikacja)</td><td>Integrity</td><td>HMAC, podpisy cyfrowe, walidacja</td></tr>
-            <tr><td><strong>R</strong></td><td>Repudiation (wyparcie)</td><td>Non-repudiation</td><td>Niemodyfikowalne logi audytowe (WORM)</td></tr>
-            <tr><td><strong>I</strong></td><td>Information Disclosure</td><td>Confidentiality</td><td>Szyfrowanie w spoczynku i w tranzycie</td></tr>
-            <tr><td><strong>D</strong></td><td>Denial of Service</td><td>Availability</td><td>Rate limiting, CDN, Anycast</td></tr>
-            <tr><td><strong>E</strong></td><td>Elevation of Privilege</td><td>Authorization</td><td>RBAC/ABAC, Least Privilege</td></tr>
+            <tr><td><strong>S</strong></td><td>Spoofing (podszywanie)</td><td>Authentication</td><td>Fałszywy serwer / phishing → MFA (FIDO2), certyfikaty mTLS</td></tr>
+            <tr><td><strong>T</strong></td><td>Tampering (modyfikacja)</td><td>Integrity</td><td>Podmiana parametrów HTTP/bazy → HMAC, podpisy cyfrowe, walidacja</td></tr>
+            <tr><td><strong>R</strong></td><td>Repudiation (wyparcie)</td><td>Non-repudiation</td><td>„To nie ja usunąłem tabelę!” → niemodyfikowalne logi audytowe (WORM/SIEM)</td></tr>
+            <tr><td><strong>I</strong></td><td>Information Disclosure</td><td>Confidentiality</td><td>Wyciek pliku / stack trace → szyfrowanie, maskowanie błędów</td></tr>
+            <tr><td><strong>D</strong></td><td>Denial of Service</td><td>Availability</td><td>Flood SYN / wyczerpanie API → rate limiting, CDN, Anycast</td></tr>
+            <tr><td><strong>E</strong></td><td>Elevation of Privilege</td><td>Authorization</td><td>Użytkownik staje się rootem/adminem → RBAC/ABAC, Least Privilege</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="info-box warn"><strong>Ciekawostka (DREAD):</strong> Metoda punktowej oceny ryzyka (1–10): <em>Damage, Reproducibility, Exploitability, Affected users, Discoverability</em>. W dużych organizacjach często zastępowana przez CVSS lub macierze ryzyka z powodu subiektywności ocen.</div>
+      <div class="info-box warn"><strong>Ciekawostka (DREAD &amp; PASTA):</strong> Model <strong>DREAD</strong> (<em>Damage, Reproducibility, Exploitability, Affected users, Discoverability</em>) pozwala oceniać ryzyko w skali 1–10, ale w dużych organizacjach często zastępuje się go przez <strong>CVSS</strong> lub <strong>PASTA</strong> (<em>Process for Attack Simulation and Threat Analysis</em>), bo subiektywne oceny punktowe bywały zawyżane lub zaniżane.</div>
     `
   },
   cyber_2: {
@@ -58,24 +59,30 @@ Object.assign(window.SAFEHUB_DATA.extra, {
     nextView: "cyber_3",
     nextLabel: "Dalej: 4.3 PKI, TLS i Certificate Transparency →",
     html: `
-      <p class="muted">Złota zasada inżynierii kryptograficznej: <strong>„Don’t roll your own crypto”</strong> — nigdy nie pisz własnych algorytmów szyfrowania. Używaj sprawdzonych standardów i trybów uwierzytelnianych (AEAD).</p>
+      <p class="muted">Złota zasada inżynierii kryptograficznej: <strong>„Don’t roll your own crypto”</strong> — nigdy nie pisz własnych algorytmów szyfrowania. Używaj sprawdzonych bibliotek i trybów uwierzytelnianych (<strong>AEAD</strong> — zapewniają jednocześnie poufność i integralność szyfrogramu).</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Kategoria</th><th>Zalecane standardy</th><th>Przestarzałe / Unikać</th></tr></thead>
           <tbody>
-            <tr><td><strong>Symetryczne (AEAD)</strong></td><td><code>AES-256-GCM</code>, <code>ChaCha20-Poly1305</code></td><td>DES, 3DES, RC4, <strong>AES-ECB</strong> (wycieka wzorzec danych!)</td></tr>
+            <tr><td><strong>Symetryczne (AEAD)</strong></td><td><code>AES-256-GCM</code>, <code>ChaCha20-Poly1305</code> (szybszy bez akceleracji AES-NI, np. na telefonach)</td><td>DES, 3DES, RC4, <strong>AES-ECB</strong> (wycieka wzorzec danych!), AES-CBC bez HMAC</td></tr>
             <tr><td><strong>Asymetryczne</strong></td><td><code>ECC (Ed25519 / X25519)</code>, <code>RSA-3072/4096</code></td><td>RSA-1024, DSA, SHA-1 w podpisach</td></tr>
-            <tr><td><strong>Funkcje skrótu (Hash)</strong></td><td><code>SHA-256</code>, <code>SHA-3</code>, <code>BLAKE3</code></td><td>MD5, SHA-1 (podatne na kolizje!)</td></tr>
-            <tr><td><strong>Hashowanie haseł (KDF)</strong></td><td><code>Argon2id</code> (zalecany), <code>scrypt</code>, <code>bcrypt</code></td><td>Zwykły SHA-256 bez spowalniania (GPU łamią miliardy/s!)</td></tr>
+            <tr><td><strong>Funkcje skrótu (Hash)</strong></td><td><code>SHA-256</code>, <code>SHA-3</code>, <code>BLAKE3</code></td><td>MD5, SHA-1 (podatne na kolizje — np. atak <em>SHAttered</em>)</td></tr>
+            <tr><td><strong>Hashowanie haseł (KDF)</strong></td><td><code>Argon2id</code> (zwycięzca PHC, <em>memory-hard</em>), <code>scrypt</code>, <code>bcrypt</code></td><td>Zwykły SHA-256/SHA-512 bez spowalniania (GPU łamią miliardy/s!)</td></tr>
           </tbody>
         </table>
       </div>
-      <h2>Salt vs Pepper &amp; klasyczne błędy implementacji</h2>
+      <h2>1. Salt vs Pepper &amp; KDF (Memory-Hard)</h2>
       <ul class="clean">
-        <li><strong>Salt (sól):</strong> unikalny, losowy ciąg dla każdego użytkownika, zapisywany jawnie obok hasha — unieszkodliwia tablice tęczowe (<em>rainbow tables</em>).</li>
-        <li><strong>Pepper (pieprz):</strong> dodatkowy globalny sekret przechowywany <strong>poza bazą danych</strong> (np. w HSM/KMS/zmiennych środowiskowych) — chroni nawet po wycieku całej tabeli SQL.</li>
-        <li><strong>Ponowne użycie Nonce/IV w AES-GCM:</strong> katastrofalny błąd — pozwala atakującemu odzyskać tekst jawny (XOR) i podrobić tag uwierzytelniania.</li>
-        <li><strong>Słynna ciekawostka (ECB Penguin):</strong> obrazek pingwina Linuksa zaszyfrowany w trybie <code>AES-ECB</code> nadal wyraźnie pokazuje kształt pingwina, ponieważ identyczne bloki pikseli dają identyczny szyfrogram!</li>
+        <li><strong>Salt (sól):</strong> unikalny, losowy ciąg bajtów generowany dla każdego użytkownika i zapisywany jawnie obok hasha — unieszkodliwia tablice tęczowe (<em>rainbow tables</em>) oraz uniemożliwia wykrycie identycznych haseł w bazie.</li>
+        <li><strong>Pepper (pieprz):</strong> dodatkowy globalny sekret przechowywany <strong>poza bazą danych</strong> (np. w HSM/KMS) — chroni hashe nawet po wycieku całej tabeli SQL.</li>
+        <li><strong>Dlaczego Argon2id wygrywa z bcrypt?</strong> Jest <em>memory-hard</em> — wymaga dużej ilości pamięci RAM przy każdym zgadywaniu, co drastycznie spowalnia ataki na kartach graficznych (GPU) i układach ASIC.</li>
+      </ul>
+      <h2>2. Klasyczne błędy implementacji &amp; ciekawostki</h2>
+      <ul class="clean">
+        <li><strong>Nonce/IV reuse w AES-GCM:</strong> katastrofalny błąd — pozwala atakującemu odzyskać tekst jawny operacją XOR oraz podrobić tag uwierzytelniania (GHASH key recovery).</li>
+        <li><strong>Słynna ciekawostka (ECB Penguin):</strong> obrazek pingwina Linuksa zaszyfrowany w trybie <code>AES-ECB</code> nadal wyraźnie pokazuje kształt pingwina, ponieważ identyczne bloki 16-bajtowe dają identyczny szyfrogram!</li>
+        <li><strong>Padding Oracle Attack (AES-CBC):</strong> gdy serwer zdradza różnym komunikatem błędu, czy dopełnienie (<em>padding</em>) było poprawne, atakujący może odszyfrować wiadomość bajt po bajcie bez znajomości klucza.</li>
+        <li><strong>Timing Attacks:</strong> porównywanie hashy/tokenów zwykłym <code>==</code> przerywa się przy pierwszym różnym znaku. Należy zawsze używać funkcji <em>constant-time</em> (np. <code>hmac.compare_digest()</code>).</li>
       </ul>
     `
   },
@@ -86,17 +93,19 @@ Object.assign(window.SAFEHUB_DATA.extra, {
     nextView: "cyber_4",
     nextLabel: "Dalej: 4.4 Kerberos, OAuth 2.0, OIDC i Passkeys →",
     html: `
-      <h2>1. Infrastruktura klucza publicznego (PKI)</h2>
+      <h2>1. Infrastruktura klucza publicznego (PKI) i certyfikaty X.509</h2>
       <ul class="clean">
-        <li><strong>Łańcuch zaufania X.509:</strong> <em>Root CA</em> (wbudowany w OS/przeglądarkę) → <em>Intermediate CA</em> → <em>End-Entity / Leaf Certificate</em> (dla domeny).</li>
-        <li><strong>CRL vs OCSP Stapling:</strong> CRL to długa lista unieważnionych certyfikatów. OCSP Stapling sprawia, że sam serwer dołącza podpisany dowód ważności certyfikatu (szybciej i lepiej dla prywatności użytkownika).</li>
-        <li><strong>Certificate Transparency (CT):</strong> publiczne, niezmienne logi wszystkich wystawionych certyfikatów. Świetne narzędzie także w <strong>OSINT-cie</strong> (np. <code>crt.sh</code>) do wykrywania subdomen!</li>
+        <li><strong>Łańcuch zaufania X.509:</strong> <em>Root CA</em> (przechowywany w magazynie systemu/przeglądarki, zwykle offline) → <em>Intermediate CA</em> (podpisuje certyfikaty końcowe) → <em>End-Entity / Leaf Certificate</em> (dla domeny).</li>
+        <li><strong>SAN (Subject Alternative Name):</strong> dziś przeglądarki sprawdzają wyłącznie pole <code>SAN</code>, a nie przestarzałe <code>CN</code> (Common Name).</li>
+        <li><strong>CRL vs OCSP vs OCSP Stapling:</strong> CRL to długa lista unieważnionych certyfikatów. OCSP odpytuje CA w czasie rzeczywistym (wolne i zdradza CA, jakie strony odwiedzasz!). <strong>OCSP Stapling</strong> rozwiązuje oba problemy — sam serwer dołącza podpisany dowód ważności certyfikatu.</li>
+        <li><strong>Certificate Transparency (CT):</strong> publiczne, kryptograficznie weryfikowalne logi wszystkich wystawionych certyfikatów (RFC 6962). Pozwala wykryć fałszywe certyfikaty i jest kopalnią wiedzy w <strong>OSINT-cie</strong> (np. <code>crt.sh</code>).</li>
       </ul>
-      <h2>2. Ataki na protokół TLS i zabezpieczenia</h2>
+      <h2>2. TLS 1.3 vs starsze wersje &amp; historyczne ataki</h2>
       <ul class="clean">
-        <li><strong>Downgrade attack:</strong> wymuszenie starszej, słabszej wersji TLS (1.0/1.1) — obrona: <strong>TLS 1.3</strong> oraz nagłówek <strong>HSTS</strong>.</li>
-        <li><strong>Historyczne ataki:</strong> <em>POODLE</em> (SSLv3), <em>BEAST</em> (TLS 1.0 CBC), <em>Heartbleed</em> (błąd odczytu pamięci w OpenSSL z 2014 r. pozwalający czytać prywatne klucze z RAM-u!).</li>
-        <li><strong>PFS (Perfect Forward Secrecy):</strong> dzięki efemerycznej wymianie kluczy (ECDHE) w TLS 1.3 wyciek klucza prywatnego serwera w przyszłości <strong>nie pozwala odszyfrować</strong> wcześniej przechwyconego ruchu.</li>
+        <li><strong>TLS 1.3 (RFC 8446):</strong> szybszy handshake (<strong>1-RTT</strong> zamiast 2-RTT), usunięto przestarzałe szyfry (RC4, SHA-1, statyczne RSA) i wymuszono <strong>PFS (Perfect Forward Secrecy)</strong> przez ECDHE — wyciek klucza prywatnego serwera w przyszłości <strong>nie pozwala odszyfrować</strong> historycznie przechwyconego ruchu.</li>
+        <li><strong>Downgrade attack &amp; HSTS:</strong> wymuszenie starszego TLS/HTTP — obrona: nagłówek <code>Strict-Transport-Security: max-age=31536000; includeSubDomains; preload</code>.</li>
+        <li><strong>Słynne luki:</strong> <em>POODLE</em> (SSLv3), <em>BEAST</em> (TLS 1.0 CBC), <em>Heartbleed</em> (błąd w OpenSSL z 2014 r. pozwalający czytać losowe 64 KB pamięci RAM serwera — w tym klucze prywatne i hasła użytkowników!).</li>
+        <li><strong>Ciekawostka (CAA record):</strong> wpis DNS <code>CAA</code> pozwala właścicielowi domeny wskazać, które CA (np. tylko Let’s Encrypt) mają prawo wystawiać dla niej certyfikaty.</li>
       </ul>
     `
   },
@@ -109,17 +118,22 @@ Object.assign(window.SAFEHUB_DATA.extra, {
     html: `
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Protokół</th><th>Przeznaczenie</th><th>Jak działa w skrócie</th></tr></thead>
+          <thead><tr><th>Protokół</th><th>Przeznaczenie</th><th>Mechanizm działania i pułapki</th></tr></thead>
           <tbody>
-            <tr><td><strong>Kerberos</strong></td><td>Active Directory (LAN)</td><td>Oparty na biletach (<em>TGT</em> → <em>TGS</em>) i zaufanym centrum <em>KDC</em>. Wymaga synchronizacji czasu (max 5 min różnicy — ochrona przed replay).</td></tr>
-            <tr><td><strong>OAuth 2.0</strong></td><td><strong>Autoryzacja</strong> (API)</td><td>Delegowanie dostępu bez oddawania hasła (np. aplikacja pobiera listę repozytoriów z GitHuba za pomocą <em>Access Token</em>). Zawsze używaj <strong>PKCE</strong>!</td></tr>
-            <tr><td><strong>OIDC (OpenID Connect)</strong></td><td><strong>Uwierzytelnianie</strong> (SSO)</td><td>Warstwa tożsamości na bazie OAuth 2.0 — wydaje podpisany <code>ID Token (JWT)</code>.</td></tr>
-            <tr><td><strong>SAML 2.0</strong></td><td>Korporacyjne SSO</td><td>Starszy standard oparty na XML (Assertion) — wciąż powszechny w bankach i dużych korporacjach.</td></tr>
-            <tr><td><strong>Passkeys (FIDO2 / WebAuthn)</strong></td><td>Logowanie bezhasłowe</td><td>Kryptografia asymetryczna (klucz prywatny w module TPM/Secure Enclave). <strong>Odporne na phishing</strong>, bo przeglądarka wiąże klucz z dokładną domeną.</td></tr>
+            <tr><td><strong>Kerberos</strong></td><td>Active Directory (LAN)</td><td>Oparty na biletach (<em>AS-REQ → TGT</em> → <em>TGS-REQ → ST</em>) i centrum <em>KDC</em>. Wymaga synchronizacji czasu (max <strong>5 min</strong> — ochrona przed replay). Nigdy nie wysyła hasła po sieci.</td></tr>
+            <tr><td><strong>OAuth 2.0</strong></td><td><strong>Autoryzacja</strong> (API)</td><td>Delegowanie dostępu bez oddawania hasła (<em>Access Token</em> + <em>Refresh Token</em>). Dla aplikacji mobilnych i SPA obowiązkowy jest flow <strong>Authorization Code + PKCE</strong> (zastępuje niebezpieczny Implicit Flow).</td></tr>
+            <tr><td><strong>OIDC (OpenID Connect)</strong></td><td><strong>Uwierzytelnianie</strong> (SSO)</td><td>Warstwa tożsamości na bazie OAuth 2.0 — wydaje podpisany <code>ID Token (JWT)</code> z danymi użytkownika.</td></tr>
+            <tr><td><strong>SAML 2.0</strong></td><td>Korporacyjne SSO</td><td>Standard oparty na XML (<em>Assertion</em>) — powszechny w bankach/korporacjach. Podatny na <em>XML Signature Wrapping</em> przy błędnej walidacji.</td></tr>
+            <tr><td><strong>Passkeys (FIDO2 / WebAuthn)</strong></td><td>Logowanie bezhasłowe</td><td>Kryptografia asymetryczna (klucz prywatny w TPM/Secure Enclave). <strong>Odporne na phishing</strong>, bo przeglądarka kryptograficznie wiąże klucz z dokładną domeną (<em>origin</em>).</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="info-box warn"><strong>Częsty błąd sesji:</strong> Brak flag <code>HttpOnly</code> (ochrona przed kradzieżą ciasteczka przez XSS), <code>Secure</code> (tylko HTTPS) i <code>SameSite=Lax/Strict</code> (ochrona przed CSRF).</div>
+      <h2>Bezpieczeństwo sesji i tokenów (praktyka)</h2>
+      <ul class="clean">
+        <li><strong>Flagi ciasteczek sesyjnych:</strong> <code>HttpOnly</code> (blokada odczytu przez JS/XSS), <code>Secure</code> (tylko HTTPS), <code>SameSite=Lax</code> lub <code>Strict</code> (ochrona przed CSRF).</li>
+        <li><strong>MFA Fatigue (Push Bombing):</strong> atak, w którym atakujący spamuje powiadomieniami push 2FA, licząc, że zmęczony użytkownik kliknie „Zatwierdź”. Obrona: <strong>Number Matching</strong> (wpisanie liczby z ekranu logowania).</li>
+        <li><strong>Session Fixation:</strong> po udanym zalogowaniu aplikacja musi zawsze wygenerować <strong>nowy identyfikator sesji</strong>!</li>
+      </ul>
     `
   },
   cyber_5: {
@@ -129,18 +143,19 @@ Object.assign(window.SAFEHUB_DATA.extra, {
     nextView: "quiz_cyber",
     nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
     html: `
-      <h2>1. Linux Hardening</h2>
+      <h2>1. Linux Hardening i mechanizmy jądra</h2>
       <ul class="clean">
-        <li><strong>SUID / SGID:</strong> bit uprawnień pozwalający uruchomić plik z uprawnieniami właściciela (np. <code>/usr/bin/passwd</code>). Błędnie ustawiony bit SUID na <code>find</code>, <code>vim</code> czy <code>python</code> to natychmiastowa eskalacja do <strong>root</strong> (zob. <em>GTFOBins</em>).</li>
-        <li><strong>Linux Capabilities:</strong> dzielą wszechmocne uprawnienia roota na małe części (np. <code>CAP_NET_BIND_SERVICE</code> pozwala bindować porty &lt;1024 bez roota).</li>
-        <li><strong>MAC (Mandatory Access Control):</strong> <strong>SELinux</strong> (RHEL/Fedora) oraz <strong>AppArmor</strong> (Ubuntu/Debian) — ograniczają nawet skompromitowanego roota do zdefiniowanego profilu procesu.</li>
-        <li><strong>Podstawowy hardening SSH:</strong> wyłączenie logowania root (<code>PermitRootLogin no</code>), tylko klucze Ed25519 (<code>PasswordAuthentication no</code>), narzędzia <code>fail2ban</code> i <code>auditd</code>.</li>
+        <li><strong>SUID / SGID:</strong> bit uprawnień (<code>4755</code>) pozwalający uruchomić plik z uprawnieniami właściciela (np. <code>/usr/bin/passwd</code>). Błędnie ustawiony SUID na <code>find</code>, <code>vim</code>, <code>awk</code> lub <code>python3</code> daje natychmiastowy <strong>root</strong> (szukanie: <code>find / -perm -4000 2&gt;/dev/null</code>, baza: <em>GTFOBins</em>).</li>
+        <li><strong>Linux Capabilities:</strong> dzielą wszechmocne uprawnienia roota na małe części (np. <code>CAP_NET_BIND_SERVICE</code> dla portów &lt;1024, niebezpieczny <code>CAP_SETUID</code> pozwala przejąć roota z poziomu skryptu).</li>
+        <li><strong>MAC (Mandatory Access Control):</strong> <strong>SELinux</strong> (RHEL/Fedora) oraz <strong>AppArmor</strong> (Ubuntu/Debian) — ograniczają nawet skompromitowanego roota do ścisłego profilu procesu.</li>
+        <li><strong>Izolacja procesów:</strong> <code>namespaces</code> (widoczność PID/sieci/FS) i <code>cgroups</code> (limity zasobów) — fundament działania kontenerów Docker.</li>
+        <li><strong>Hardening SSH:</strong> <code>PermitRootLogin no</code>, <code>PasswordAuthentication no</code> (tylko klucze <strong>Ed25519</strong>), <code>fail2ban</code>, logowanie audytowe <code>auditd</code> oraz regularne <code>unattended-upgrades</code>.</li>
       </ul>
       <h2>2. Windows Security Internals</h2>
       <ul class="clean">
-        <li><strong>SID &amp; Access Token:</strong> każdy użytkownik ma unikalny identyfikator <em>SID</em>; po zalogowaniu otrzymuje token z listą grup i przywilejów (np. <code>SeImpersonatePrivilege</code> — częsty cel ataków <em>Potato</em>!).</li>
-        <li><strong>LSASS &amp; SAM:</strong> proces <code>lsass.exe</code> przechowuje w pamięci poświadczenia (hashe NTLM / bilety Kerberos) — dlatego jest głównym celem narzędzi typu Mimikatz (obrona: <em>Credential Guard</em> / VBS).</li>
-        <li><strong>UAC (User Account Control) i Integrity Levels:</strong> procesy działają z różnym poziomem integralności (Low, Medium, High, System). Pamiętaj: UAC nie jest twardą granicą bezpieczeństwa (<em>security boundary</em>)!</li>
+        <li><strong>SID &amp; Access Token:</strong> każdy użytkownik ma unikalny identyfikator <em>SID</em> (np. <code>-500</code> = wbudowany Administrator). Po zalogowaniu otrzymuje token z listą grup i przywilejów (np. <code>SeImpersonatePrivilege</code> lub <code>SeDebugPrivilege</code> — cel eskalacji uprawnień typu <em>PrintSpoofer / GodPotato</em>!).</li>
+        <li><strong>LSASS, SAM &amp; DPAPI:</strong> proces <code>lsass.exe</code> przechowuje w pamięci poświadczenia (hashe NTLM / bilety Kerberos) — dlatego jest głównym celem Mimikatz (obrona: <strong>Credential Guard / VBS</strong> oraz <code>RunAsPPL</code>). <strong>DPAPI</strong> chroni sekrety użytkownika (m.in. hasła z przeglądarek!).</li>
+        <li><strong>UAC (User Account Control) i Integrity Levels:</strong> procesy działają na poziomach <em>Low, Medium, High, System</em>. Pamiętaj: Microsoft oficjalnie uznaje, że <strong>UAC nie jest granicą bezpieczeństwa</strong> (<em>security boundary</em>) — istnieje wiele znanych technik <em>UAC Bypass</em> (np. <code>fodhelper.exe</code>).</li>
       </ul>
     `
   }
