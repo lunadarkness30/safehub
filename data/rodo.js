@@ -110,7 +110,7 @@ window.SAFEHUB_DATA.rodo = {
     eyebrow: "Część 2 • Moduł 2.5 (RODO)",
     title: "Zabezpieczenia, Privacy by Design, DPIA i transfer poza EOG",
     nextView: "rodo_6",
-    nextLabel: "Dalej: 2.6 Naruszenia 72h i monitoring CCTV →",
+    nextLabel: "Dalej: 2.6 Monitoring wizyjny (CCTV) →",
     html: `
       <ul class="clean">
         <li><strong>Privacy by Design:</strong> wbudowywanie ochrony danych już na etapie projektowania systemu, formularza lub procesu.</li>
@@ -123,21 +123,12 @@ window.SAFEHUB_DATA.rodo = {
     `
   },
   rodo_6: {
-    navLabel: "2.6 RODO: Naruszenia 72h i CCTV",
+    navLabel: "2.6 RODO: Monitoring wizyjny (CCTV)",
     eyebrow: "Część 2 • Moduł 2.6 (RODO)",
-    title: "Naruszenia danych (triada CIA, 72h) i monitoring wizyjny (CCTV)",
-    nextView: "ext_1",
-    nextLabel: "Dalej: 3.1 Moduły Rozszerzone — Prawo pracy →",
+    title: "Monitoring wizyjny (CCTV), wizerunek i inne formy monitoringu",
+    nextView: "rodo_7",
+    nextLabel: "Dalej: 2.7 Naruszenia danych (72h) →",
     html: `
-      <h2>1. Naruszenie ochrony danych — 3 typy (triada CIA)</h2>
-      <ol class="clean">
-        <li><strong>Naruszenie poufności:</strong> nieuprawnione ujawnienie/dostęp (np. wysłanie maila z listą płac do złego odbiorcy, kradzież niezaszyfrowanego laptopa, użycie DW zamiast UDW).</li>
-        <li><strong>Naruszenie integralności:</strong> nieautoryzowana modyfikacja danych (np. podmiana numeru konta bankowego w systemie kadrowym).</li>
-        <li><strong>Naruszenie dostępności:</strong> trwała utrata dostępu do danych (np. atak ransomware bez sprawnej kopii zapasowej).</li>
-      </ol>
-      <div class="info-box warn"><strong>Procedura po incydencie (art. 33–34):</strong> (1) Natychmiastowe zgłoszenie do IOD/przełożonego i zabezpieczenie śladów, (2) analiza ryzyka, (3) zgłoszenie do <strong>PUODO w ciągu 72 godzin</strong> (gdy istnieje ryzyko naruszenia praw/wolności), (4) zawiadomienie poszkodowanych osób fizycznych (gdy ryzyko jest <strong>wysokie</strong>), (5) wpis do wewnętrznego rejestru naruszeń (zawsze!).</div>
-
-      <h2>2. Monitoring wizyjny (CCTV) w zakładzie pracy i w przestrzeni publicznej</h2>
       <p class="muted">Wizerunek osoby na nagraniu z kamery jest daną osobową w rozumieniu RODO. Stosowanie monitoringu wymaga spełnienia ścisłych wymogów prawnych (m.in. <strong>art. 22² Kodeksu pracy</strong>, <strong>art. 6 ust. 1 lit. c/e/f RODO</strong>).</p>
       <div class="table-wrap">
         <table>
@@ -158,6 +149,40 @@ window.SAFEHUB_DATA.rodo = {
           <li><strong>Zdjęcia w internecie / mediach społecznościowych:</strong> przed publikacją zdjęć z wydarzeń lub interwencji zamazujemy twarze postronnych osób oraz tablice rejestracyjne pojazdów.</li>
           <li><strong>Monitoring poczty służbowej i GPS:</strong> pracodawca może kontrolować służbową skrzynkę e-mail lub lokalizator GPS w aucie służbowym wyłącznie wtedy, gdy jest to niezbędne do organizacji pracy lub właściwego użytkowania narzędzi — <strong>bez naruszania tajemnicy korespondencji prywatnej</strong>.</li>
         </ul>
+      </div>
+    `
+  },
+  rodo_7: {
+    navLabel: "2.7 RODO: Naruszenia danych (72h)",
+    eyebrow: "Część 2 • Moduł 2.7 (RODO)",
+    title: "Naruszenia ochrony danych (triada CIA, procedura 72h, rejestr)",
+    nextView: "ext_1",
+    nextLabel: "Dalej: 3.1 Moduły Rozszerzone — Prawo pracy →",
+    html: `
+      <h2>1. Trzy typy naruszeń ochrony danych (triada CIA)</h2>
+      <ol class="clean">
+        <li><strong>Naruszenie poufności:</strong> nieuprawnione ujawnienie lub dostęp do danych (np. wysłanie maila z listą płac do złego odbiorcy, kradzież niezaszyfrowanego laptopa, użycie pola DW zamiast UDW, pozostawienie dokumentów na biurku).</li>
+        <li><strong>Naruszenie integralności:</strong> nieautoryzowana modyfikacja lub uszkodzenie danych (np. podmiana numeru konta bankowego w systemie kadrowym, błędne nadpisanie bazy danych).</li>
+        <li><strong>Naruszenie dostępności:</strong> trwała lub czasowa utrata dostępu do danych (np. atak ransomware bez sprawnej kopii zapasowej, pożar serwerowni, przypadkowe skasowanie archiwum).</li>
+      </ol>
+
+      <h2>2. Procedura reagowania po incydencie (art. 33–34 RODO)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Krok</th><th>Działanie</th><th>Kluczowy termin / Uwaga</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Powstrzymanie i zgłoszenie</strong></td><td>Natychmiastowe przerwanie wycieku (np. odłączenie komputera od sieci) i powiadomienie IOD / przełożonego.</td><td><strong>Niezwłocznie</strong> po wykryciu incydentu.</td></tr>
+            <tr><td><strong>2. Zabezpieczenie śladów</strong></td><td>Ustalenie kiedy, jak, jakie dane i ilu osób dotyczy naruszenie (np. logi, zrzut wysłanego maila).</td><td>Bez usuwania dowodów na własną rękę.</td></tr>
+            <tr><td><strong>3. Ocena ryzyka</strong></td><td>Analiza, czy incydent może powodować ryzyko (lub <strong>wysokie ryzyko</strong>) dla praw i wolności osób fizycznych.</td><td>Np. wyciek PESEL, haseł, danych medycznych = wysokie ryzyko.</td></tr>
+            <tr><td><strong>4. Zgłoszenie do PUODO</strong></td><td>Elektroniczne zgłoszenie naruszenia do Prezesa UODO (jeśli ryzyko jest większe niż znikome).</td><td>Maksymalnie <strong>72 godziny</strong> od stwierdzenia naruszenia (art. 33).</td></tr>
+            <tr><td><strong>5. Zawiadomienie osób</strong></td><td>Bezpośrednie poinformowanie poszkodowanych osób fizycznych wraz z zaleceniem, jak mogą się chronić (np. zastrzeżenie PESEL).</td><td>Bez zbędnej zwłoki, gdy ryzyko jest <strong>wysokie</strong> (art. 34).</td></tr>
+            <tr><td><strong>6. Rejestr naruszeń</strong></td><td>Wpisanie incydentu, jego skutków i podjętych działań naprawczych do wewnętrznego rejestru.</td><td><strong>Zawsze</strong> — nawet jeśli nie zgłaszano sprawy do PUODO!</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-box warn">
+        <strong>Czego NIE wolno robić przy wycieku danych?</strong> Nie wolno zatajać incydentu przed przełożonym/IOD („może nikt nie zauważy”), usuwać logów systemowych ani kontaktować się z nieuprawnionym odbiorcą na własną rękę bez wiedzy IOD. Przy omyłkowym mailu prosimy odbiorcę oficjalnie o <strong>trwałe usunięcie wiadomości i pisemne potwierdzenie</strong>.
       </div>
     `
   }
