@@ -293,11 +293,12 @@ function renderHome() {
 
 function renderLesson(key, mod) {
   const done = !!state.read[key];
+  const enrichedHtml = highlightGlossaryTerms(mod.html || "");
   container.innerHTML = `
     <div class="card">
       ${mod.eyebrow ? `<span class="eyebrow">${mod.eyebrow}</span>` : ""}
       <h1>${mod.title}</h1>
-      ${mod.html || ""}
+      ${enrichedHtml}
       <div class="btn-row">
         <button class="btn ${done ? "btn-accent" : "btn-primary"}" id="markReadBtn">
           ${done ? "✓ Moduł zaliczony jako przeczytany" : "Oznacz moduł jako przeczytany"}
@@ -312,6 +313,69 @@ function renderLesson(key, mod) {
     toast("Moduł oznaczony jako przeczytany!");
     renderLesson(key, mod);
   });
+}
+
+// Bezpiecznie wyszukuje hasła z Encyklopedii w treści lekcji i dodaje dymki
+function highlightGlossaryTerms(html) {
+  if (!GLOSSARY.length || !html) return html;
+
+  // Wyciągamy krótkie nazwy/skróty przed nawiasem (np. "ORZ", "NDS", "PUODO", "LOTO")
+  const entries = [];
+  GLOSSARY.forEach(g => {
+    const shortTerm = g.t.split("(")[0].trim();
+    if (shortTerm.length >= 3) {
+      entries.push({ term: shortTerm, def: `${g.t} — ${g.d}` });
+    }
+  });
+  // Najdłuższe najpierw, aby np. "NDSCh" miało pierwszeństwo przed "NDS"
+  entries.sort((a, b) => b.term.length - a.term.length);
+
+  const escapeAttr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const escapeReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const temp = document.createElement("div");
+  temp.innerHTML = html;
+
+  const walker = document.createTreeWalker(temp, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      const tag = parent.tagName;
+      if (["H1", "H2", "H3", "TH", "CODE", "BUTTON", "SCRIPT", "STYLE"].includes(tag)) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      if (parent.classList && parent.classList.contains("gloss-tip")) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+
+  const textNodes = [];
+  let n;
+  while ((n = walker.nextNode())) textNodes.push(n);
+
+  textNodes.forEach(node => {
+    let text = node.nodeValue;
+    let changed = false;
+
+    for (const e of entries) {
+      const re = new RegExp(`(?<![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9])(${escapeReg(e.term)})(?![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9])`, "g");
+      if (re.test(text)) {
+        text = text.replace(re, `<span class="gloss-tip" tabindex="0" data-def="${escapeAttr(e.def)}">$1</span>`);
+        changed = true;
+        break; // jedno najdłuższe dopasowanie na fragment, żeby nie zagnieżdżać spanów
+      }
+    }
+
+    if (changed) {
+      const wrap = document.createElement("span");
+      wrap.innerHTML = text;
+      node.replaceWith(...wrap.childNodes);
+    }
+  });
+
+  return temp.innerHTML;
 }
 
 function renderGlossary() {
