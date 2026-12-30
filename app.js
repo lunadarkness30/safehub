@@ -151,8 +151,9 @@ function buildNav() {
     `<div class="nav-group"><button class="nav-item" data-view="home"><span>🏠 Strona główna</span></button></div>`,
     groupHtml("bhp", `Część 1: BHP (${Object.keys(MODULES_BHP).length})`, bhpHtml, true),
     groupHtml("rodo", `Część 2: RODO (${Object.keys(MODULES_RODO).length})`, rodoHtml, true),
-    groupHtml("ext", `Część 3: Rozszerzone (${Object.keys(MODULES_EXT).length})`, extHtml + glossHtml, true),
+    groupHtml("ext", `Część 3: Rozszerzone (${Object.keys(MODULES_EXT).length})`, extHtml, true),
     groupHtml("extra", `Część 4: Cyberbezpieczeństwo (${Object.keys(MODULES_EXTRA).length})`, extraHtml, true),
+    groupHtml("glossary_grp", "Baza Wiedzy", glossHtml, false),
     groupHtml("stories", "Praktyka", storiesHtml, false),
     groupHtml("tests", "Testy i Raport", quizzesHtml + `<button class="nav-item" data-view="report"><span>📄 Raport i Podsumowanie</span></button>`, false)
   ].join("");
