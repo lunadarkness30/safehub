@@ -655,60 +655,110 @@ cyber_26: {
       <div class="info-box warn"><strong>Współpraca z RODO (art. 33–34):</strong> równolegle do działań technicznych zespół IR musi przekazać IOD fakty potrzebne do oceny ryzyka i ewentualnego zgłoszenia naruszenia w ciągu <strong>72 godzin</strong>.</div>
     `
   },
-  cyber_27: {
+   cyber_27: {
     navLabel: "4.27 Bezpieczeństwo AI/LLM",
     eyebrow: "Część 4 • Blok F • Moduł 4.27",
-    title: "Bezpieczeństwo AI/LLM: Prompt Injection, Data Poisoning i RAG",
+    title: "Bezpieczeństwo AI/LLM: Prompt Injection, Data Poisoning, RAG i agenty",
     nextView: "cyber_28",
     nextLabel: "Dalej: 4.28 Kryptografia postkwantowa (PQC) →",
     html: `
-      <p class="muted">Systemy oparte na dużych modelach językowych (LLM) nie oddzielają w pełni instrukcji systemowych od danych wejściowych, co tworzy nowe klasy podatności.</p>
+      <p class="muted">W przeciwieństwie do klasycznego kodu, modele LLM mieszają instrukcje systemowe z danymi wejściowymi w jednym oknie kontekstowym. Powoduje to, że podatności w AI przypominają raczej błędy zaufania (jak XSS/CSRF) niż klasyczne przepełnienia bufora.</p>
+      <h2>1. Główne klasy zagrożeń (OWASP Top 10 for LLM)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Zagrożenie</th><th>Mechanizm działania</th><th>Kontrola / Mitigacja</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Direct Prompt Injection</strong></td><td>Użytkownik wprost nakazuje modelowi zignorowanie reguł systemowych lub ujawnienie promptu.</td><td>Hardening promptów (nie jest barierą absolutną), separacja ról, filtry wejścia/wyjścia.</td></tr>
+            <tr><td><strong>Indirect Prompt Injection</strong></td><td>Złośliwe instrukcje ukryte w treści zewnętrznej (e-mail, PDF, strona WWW, komentarz w RAG).</td><td>Oznaczanie treści niezaufanych, brak automatycznego wykonywania komend z dokumentów.</td></tr>
+            <tr><td><strong>Data Poisoning</strong></td><td>Zatrucie zbiorów treningowych lub bazy wektorowej (backdoory, błędne fakty, stronniczość).</td><td>Weryfikacja źródeł, haszowanie/podpisywanie datasetów, izolacja indeksów RAG.</td></tr>
+            <tr><td><strong>Excessive Agency</strong></td><td>Agent AI ma zbyt szerokie narzędzia (np. wysyłka maili, SQL write, API płatności) bez potwierdzeń.</td><td>Least Privilege dla narzędzi, <em>Human-in-the-Loop</em> dla akcji destrukcyjnych/zewnętrznych.</td></tr>
+            <tr><td><strong>Sensitive Information Disclosure</strong></td><td>Wyciek PII, kluczy API lub danych z innych tenantów przez pamięć/kontekst modelu.</td><td>Redakcja/maskowanie przed promptem, separacja uprawnień w RAG (ACL-aware retrieval).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>2. Architektura RAG i bezpieczeństwo wdrożeń</h2>
       <ul class="clean">
-        <li><strong>Prompt Injection (bezpośrednie i pośrednie):</strong> ukryte polecenia w treści dokumentu, e-maila lub strony WWW mogą zmienić zachowanie asystenta lub wywołać niepożądane akcje narzędzi.</li>
-        <li><strong>Data Poisoning i wycieki kontekstu:</strong> zatruwanie zbiorów treningowych lub RAG, brak filtrów uprawnień przy pobieraniu dokumentów oraz nadmierny dostęp agentów do API.</li>
-        <li><strong>Mitigacje:</strong> zasada najmniejszych uprawnień dla narzędzi, separacja uprawnień w RAG, walidacja wyjść oraz ludzki nadzór przy operacjach krytycznych.</li>
+        <li><strong>Kontrola dostępu w RAG:</strong> filtrowanie dokumentów po uprawnieniach użytkownika <em>przed</em> wysłaniem kontekstu do LLM — inaczej asystent może streszczać pliki, do których użytkownik nie ma dostępu.</li>
+        <li><strong>Egzekwowanie na zewnątrz:</strong> polityki bezpieczeństwa (rate limit, allowlist domen, walidacja schematu JSON) muszą działać w warstwie aplikacji/gatewaya, a nie tylko „w słowach” promptu systemowego.</li>
       </ul>
+      <div class="info-box warn"><strong>Pułapka audytowa:</strong> Ukrycie klucza API lub reguł RODO w <code>system prompt</code> nie stanowi szyfrowania ani kontroli dostępu — przy odpowiednim ataku model może je streścić lub przeliterować.</div>
     `
   },
-  cyber_28: {
+ cyber_28: {
     navLabel: "4.28 Kryptografia postkwantowa (PQC)",
     eyebrow: "Część 4 • Blok F • Moduł 4.28",
-    title: "Kryptografia postkwantowa (PQC) i migracja algorytmiczna",
+    title: "Kryptografia postkwantowa (PQC), algorytmy kwantowe i crypto-agility",
     nextView: "cyber_29",
     nextLabel: "Dalej: 4.29 Bezpieczeństwo OT/ICS i IoT →",
     html: `
-      <p class="muted">Rozwój obliczeń kwantowych wymusza planowanie wymiany części algorytmów klucza publicznego z wyprzedzeniem.</p>
+      <p class="muted">Kryptograficznie istotne komputery kwantowe (CRQC) zagrażają przede wszystkim algorytmom klucza publicznego opartym na faktoryzacji i logarytmie dyskretnym, podczas gdy kryptografia symetryczna i hasze wymagają głównie zwiększenia długości kluczy.</p>
+      <h2>1. Wpływ algorytmów kwantowych na dzisiejszą kryptografię</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rodzina algorytmów</th><th>Algorytm kwantowy</th><th>Skutek praktyczny</th></tr></thead>
+          <tbody>
+            <tr><td><strong>RSA, DH, ECDH, ECDSA</strong></td><td>Algorytm Shora</td><td>Teoretycznie efektywne łamanie — wymaga pełnej migracji do PQC.</td></tr>
+            <tr><td><strong>AES / symetryczne</strong></td><td>Algorytm Grovera</td><td>Kwadratowe przyspieszenie — <code>AES-256</code> pozostaje bezpieczny (efektywnie ~128 bitów).</td></tr>
+            <tr><td><strong>Funkcje skrótu</strong></td><td>Grover / kolizje</td><td>Zalecane <code>SHA-256</code> / <code>SHA-3</code>; wycofywanie słabych skrótów.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>2. HNDL, rodziny PQC i plan migracji</h2>
       <ul class="clean">
-        <li><strong>HNDL (Harvest Now, Decrypt Later):</strong> przechwytywanie dziś zaszyfrowanego ruchu w oczekiwaniu na przyszłe możliwości dekodowania.</li>
-        <li><strong>Kierunek migracji:</strong> inwentaryzacja kryptografii (<em>crypto-agility</em>), hybrydowe uzgadnianie kluczy oraz wdrażanie standaryzowanych schematów PQC (enkapsulacja kluczy i podpisy).</li>
+        <li><strong>Harvest Now, Decrypt Later (HNDL):</strong> przechwytywanie dziś zaszyfrowanego ruchu (np. archiwa rządowe, medyczne, IP) z myślą o przyszłym odszyfrowaniu — dlatego migracja dotyczy już teraz warstwy uzgadniania kluczy.</li>
+        <li><strong>Główne rodziny PQC:</strong> <em>lattice-based</em> (kryptografia kratowa — enkapsulacja kluczy KEM i podpisy), <em>hash-based</em> (podpisy stanowe/bezstanowe, np. do firmware’u), <em>code-based</em>.</li>
+        <li><strong>Crypto-agility:</strong> inwentaryzacja certyfikatów, bibliotek i HSM, obsługa trybów hybrydowych (klasyczny + PQC) oraz uwzględnienie większych rozmiarów kluczy/podpisów w MTU, buforach TLS i tokenach.</li>
       </ul>
     `
   },
   cyber_29: {
     navLabel: "4.29 OT/ICS, SCADA i IoT",
     eyebrow: "Część 4 • Blok F • Moduł 4.29",
-    title: "Bezpieczeństwo OT/ICS, SCADA i IoT: ciągłość fizyczna i segmentacja",
+    title: "Bezpieczeństwo OT/ICS, SCADA i IoT: model Purdue, safety i segmentacja",
     nextView: "cyber_30",
     nextLabel: "Dalej: 4.30 Bug Bounty i disclosure →",
     html: `
-      <p class="muted">W środowiskach przemysłowych priorytetem jest bezpieczeństwo fizyczne i dostępność (<em>safety</em>), a cykle życia urządzeń sięgają kilkunastu–kilkudziesięciu lat.</p>
+      <p class="muted">W środowiskach przemysłowych (energetyka, wodociągi, produkcja) nadrzędnym celem jest <strong>safety</strong> (bezpieczeństwo ludzi i środowiska) oraz ciągłość procesu, a nie natychmiastowy restart sterownika.</p>
+      <h2>1. Różnice IT vs OT</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cecha</th><th>Środowisko IT</th><th>Środowisko OT / ICS</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Priorytet</strong></td><td>Poufność → Integralność → Dostępność</td><td>Safety / Dostępność → Integralność → Poufność</td></tr>
+            <tr><td><strong>Cykl życia sprzętu</strong></td><td>3–5 lat</td><td>10–25+ lat (często legacy protokoły bez auth)</td></tr>
+            <tr><td><strong>Łatanie</strong></td><td>Częste, automatyczne okna serwisowe</td><td>Okna co kwartał/rok, testy na bliźniaku/LAB, kompensacje</td></tr>
+            <tr><td><strong>Opóźnienia</strong></td><td>Akceptowalne rzędu ms/s</td><td>Krytyczne pętle sterowania (czas rzeczywisty)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>2. Model Purdue i praktyczne zabezpieczenia</h2>
       <ul class="clean">
-        <li><strong>Segmentacja (model Purdue):</strong> oddzielenie stref IT i OT przez strefy DMZ, kontrola zdalnego dostępu (PAM/MFA) oraz pasywny monitoring ruchu.</li>
-        <li><strong>Zarządzanie zmianą:</strong> testy łatek w środowiskach zbliżonych do produkcyjnych i kompensujące środki ochrony tam, gdzie aktualizacja jest utrudniona.</li>
+        <li><strong>Segmentacja (Purdue Model):</strong> poziomy 0–2 (proces, PLC/RTU, HMI) odseparowane od poziomu 3 (MES/historian) i strefy DMZ (poziom 3.5) prowadzącej do sieci korporacyjnej (poziomy 4–5).</li>
+        <li><strong>Kontrola dostępu i monitoring:</strong> zakaz bezpośredniego RDP/VPN do sieci sterowania, jump hosty z PAM/MFA, diody danych (<em>data diodes</em>) przy eksporcie telemetrii oraz pasywny IDS/NDR rozumiejący protokoły przemysłowe.</li>
+        <li><strong>IoT:</strong> bezpieczny boot, unikalne poświadczenia, separacja w VLAN-ach i blokada ruchu wychodzącego do nieznanych celów.</li>
       </ul>
     `
   },
   cyber_30: {
     navLabel: "4.30 Bug Bounty i disclosure",
     eyebrow: "Część 4 • Blok F • Moduł 4.30",
-    title: "Bug Bounty, Coordinated Vulnerability Disclosure i security.txt",
+    title: "Bug Bounty, Coordinated Vulnerability Disclosure (CVD) i security.txt",
     nextView: "cyber_31",
     nextLabel: "Dalej: 4.31 Prawo i ramy: NIS2, KSC, ISO →",
     html: `
+      <p class="muted">Odpowiedzialne zgłaszanie podatności łączy bezpieczeństwo techniczne z jasnymi regułami prawnymi (<em>safe harbor</em>) oraz przejrzystą komunikacją z dostawcą.</p>
+      <h2>1. Zasady pracy w programach i testach</h2>
       <ul class="clean">
-        <li><strong>Zakres i zasady:</strong> działanie wyłącznie w granicach programu (<em>scope</em>), bez ekfiltracji danych lub zakłócania usług.</li>
-        <li><strong>Koordynowane ujawnianie:</strong> bezpieczny kanał kontaktu (np. <code>security.txt</code>), czas na usunięcie podatności i opis techniczny umożliwiający reprodukcję.</li>
+        <li><strong>Scope i Rules of Engagement:</strong> testuj wyłącznie wskazane domeny, ASN lub aplikacje; unikaj skanów powodujących DoS oraz testów socjotechnicznych na osobach trzecich bez zgody.</li>
+        <li><strong>Minimalizacja danych:</strong> przy dowodzie podatności (PoC) zatrzymuj się na poziomie wykazującym wpływ (np. konto testowe, nagłówek), bez pobierania baz produkcyjnych.</li>
+        <li><strong>Embargo i publikacja:</strong> standardowe okna ujawniania (często 90 dni) pozwalają załatać błąd i przygotować doradztwo przed upublicznieniem szczegółów.</li>
       </ul>
+      <h2>2. Standard <code>/.well-known/security.txt</code> (RFC 9116)</h2>
+      <pre><code>Contact: mailto:security@example.org
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: pl, en
+Policy: https://example.org/security-policy</code></pre>
+      <p class="muted">Ważna data <code>Expires</code> oraz weryfikowalny kanał kontaktu ułatwiają badaczom i CSIRT szybkie zgłoszenie incydentu lub podatności.</p>
     `
   },
   cyber_31: {
@@ -718,9 +768,23 @@ cyber_26: {
     nextView: "cyber_32",
     nextLabel: "Dalej: 4.32 Ścieżki kariery i laboratoria →",
     html: `
+      <p class="muted">Regulacje i ramy zarządzania bezpieczeństwem przekładają wymagania techniczne na odpowiedzialność zarządczą, ciągłość działania i nadzór nad dostawcami.</p>
+      <h2>1. Przegląd kluczowych aktów i standardów</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rama / Akt</th><th>Zakres</th><th>Kluczowe wymagania praktyczne</th></tr></thead>
+          <tbody>
+            <tr><td><strong>NIS2 / KSC</strong></td><td>Podmioty kluczowe i ważne (m.in. energetyka, zdrowie, cyfra, administracja)</td><td>Zarządzanie ryzykiem, obsługa incydentów i wieloetapowe raportowanie do CSIRT, bezpieczeństwo łańcucha dostaw, szkolenia i nadzór kierownictwa.</td></tr>
+            <tr><td><strong>DORA</strong></td><td>Sektor finansowy (UE)</td><td>Zarządzanie ryzykiem ICT, testowanie odporności operacyjnej (TLPT), raportowanie incydentów, kontrola krytycznych dostawców ICT.</td></tr>
+            <tr><td><strong>ISO/IEC 27001</strong></td><td>SZBI (dowolna organizacja)</td><td>Podejście oparte na ryzyku, polityki, Statement of Applicability, audyty wewnętrzne i ciągłe doskonalenie.</td></tr>
+            <tr><td><strong>CIS Controls</strong></td><td>Priorytetyzacja techniczna</td><td>Inwentaryzacja aktywów/oprogramowania, bezpieczna konfiguracja, MFA, zarządzanie podatnościami, kopie zapasowe.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>2. Spójność z RODO i odpowiedzialność zarządcza</h2>
       <ul class="clean">
-        <li><strong>Ład i ryzyko:</strong> odpowiedzialność kierownictwa, zarządzanie łańcuchem dostaw, zgłaszanie incydentów oraz testy odporności.</li>
-        <li><strong>Ramy techniczne:</strong> priorytetyzacja kontroli (inwentaryzacja aktywów, MFA, kopie zapasowe, podatności) i spójność z wymogami RODO.</li>
+        <li><strong>Ład i kultura:</strong> kierownictwo zatwierdza polityki ryzyka, zapewnia zasoby i ponosi odpowiedzialność za brak podstawowych kontroli.</li>
+        <li><strong>Wspólny mianownik z RODO:</strong> rejestr aktywów, kontrola dostępu, szyfrowanie i procedury incydentowe służą jednocześnie ciągłości działania (NIS2/DORA) oraz ochronie danych osobowych.</li>
       </ul>
     `
   },
@@ -731,9 +795,29 @@ cyber_26: {
     nextView: "quiz_cyber",
     nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
     html: `
+      <p class="muted">Cyberbezpieczeństwo jest dziedziną interdyscyplinarną — najsilniejsi specjaliści łączą fundamenty systemów i sieci z umiejętnością czytelnego opisu ryzyka dla biznesu.</p>
+      <h2>1. Główne ścieżki ról</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Obrona i analiza</strong>
+          <ul class="clean" style="margin-top:8px;">
+            <li><strong>SOC / Blue Team:</strong> detekcja, triaż, strojenie reguł SIEM/EDR, threat hunting.</li>
+            <li><strong>DFIR:</strong> analiza pamięci, dysków, osi czasu i odtwarzanie przebiegu włamania.</li>
+          </ul>
+        </div>
+        <div class="info-box teal">
+          <strong>Inżynieria, ofensywa i ład</strong>
+          <ul class="clean" style="margin-top:8px;">
+            <li><strong>AppSec / Cloud / DevSecOps:</strong> bezpieczne SDLC, IAM, kontenery, IaC.</li>
+            <li><strong>Red Team / Pentesting &amp; GRC:</strong> symulacje przeciwnika, audyty, NIS2/ISO/RODO.</li>
+          </ul>
+        </div>
+      </div>
+      <h2>2. Laboratoria i nawyki, które budują portfolio</h2>
       <ul class="clean">
-        <li><strong>Role:</strong> Blue Team/SOC, DFIR, AppSec/DevSecOps, Red Team/Pentesting, Cloud Security oraz GRC/Compliance.</li>
-        <li><strong>Praktyka:</strong> własne laboratoria, nawyk pisania zwięzłych raportów z rekomendacjami oraz znajomość podstaw systemów i sieci.</li>
+        <li><strong>Laboratoria:</strong> własne maszyny wirtualne (AD lab, ELK/Wazuh, Sysmon), platformy treningowe (TryHackMe, HackTheBox, LetsDefend) oraz zadania CTF.</li>
+        <li><strong>Dokumentacja:</strong> pisz zwięzłe <em>write-upy</em> i raporty z podziałem na: wpływ, odtworzenie (PoC), artefakty/IoC oraz konkretne mitigacje (wraz z priorytetem).</li>
+        <li><strong>Certyfikacje jako uzupełnienie:</strong> traktuj je jako walidację praktyki (np. fundamenty sieciowe/systemowe, analiza incydentów, chmura, zarządzanie), a nie zamiennik realnych projektów.</li>
       </ul>
     `
   }
