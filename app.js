@@ -9,7 +9,9 @@ const DATA = (window.SAFEHUB_DATA = window.SAFEHUB_DATA || {});
 const MODULES_BHP = DATA.bhp || {};
 const MODULES_RODO = DATA.rodo || {};
 const MODULES_EXT = DATA.rozszerzone || {};
-const MODULES_EXTRA = DATA.extra || {}; // miejsce na przyszłe sekcje, np. Cyberbezpieczeństwo!
+const MODULES_EXTRA = DATA.extra || {}; // miejsce na sekcje dodatkowe, np. Cyberbezpieczeństwo
+const MODULES_OSINT = DATA.osint || {}; // Część 5: OSINT
+const OSINT_LABS = DATA.osintLabs || [];
 const GLOSSARY = DATA.encyklopedia || [];
 const STORIES = DATA.historie || [];
 
@@ -18,7 +20,8 @@ const ALL_MODULES = {
   ...MODULES_BHP,
   ...MODULES_RODO,
   ...MODULES_EXT,
-  ...MODULES_EXTRA
+  ...MODULES_EXTRA,
+  ...MODULES_OSINT
 };
 
 // Rejestr testów (łatwo dopisać kolejne z data/*.js)
@@ -32,6 +35,7 @@ const READ_KEYS = [
   ...Object.keys(MODULES_RODO),
   ...Object.keys(MODULES_EXT),
   ...Object.keys(MODULES_EXTRA),
+  ...Object.keys(MODULES_OSINT),
   ...(GLOSSARY.length ? ["glossary"] : [])
 ];
 
@@ -51,6 +55,7 @@ function createDefaultState() {
     dark: false,
     read: readObj,
     storiesDone: {},
+    osintLabsDone: {},
     quizzes: quizObj
   };
 }
@@ -66,6 +71,7 @@ function loadState() {
       ...parsed,
       read: { ...base.read, ...(parsed.read || {}) },
       storiesDone: { ...(parsed.storiesDone || {}) },
+      osintLabsDone: { ...(parsed.osintLabsDone || {}) },
       quizzes: { ...base.quizzes, ...(parsed.quizzes || {}) }
     };
   } catch (e) {
@@ -131,6 +137,7 @@ function buildNav() {
   const rodoHtml = Object.entries(MODULES_RODO).map(([k, m]) => modBtn(k, m)).join("");
   const extHtml = Object.entries(MODULES_EXT).map(([k, m]) => modBtn(k, m)).join("");
   const extraHtml = Object.entries(MODULES_EXTRA).map(([k, m]) => modBtn(k, m)).join("");
+  const osintHtml = Object.entries(MODULES_OSINT).map(([k, m]) => modBtn(k, m)).join("");
 
   const glossHtml = GLOSSARY.length
     ? `<button class="nav-item" data-view="glossary"><span>📖 Encyklopedia (${GLOSSARY.length})</span><span class="nav-check" id="chk_glossary">○</span></button>`
@@ -138,6 +145,10 @@ function buildNav() {
 
   const storiesHtml = STORIES.length
     ? `<button class="nav-item" data-view="stories"><span>🎬 Historie z życia (${STORIES.length})</span><span class="nav-check" id="chk_stories">0/${STORIES.length}</span></button>`
+    : "";
+
+  const osintLabsHtml = OSINT_LABS.length
+    ? `<button class="nav-item" data-view="osint_labs"><span>🧪 Zadania OSINT (${OSINT_LABS.length})</span><span class="nav-check" id="chk_osint_labs">0/${OSINT_LABS.length}</span></button>`
     : "";
 
   const quizzesHtml = QUIZ_DEFS.map(q => `
@@ -153,8 +164,9 @@ function buildNav() {
     groupHtml("rodo", `Część 2: RODO (${Object.keys(MODULES_RODO).length})`, rodoHtml, true),
     groupHtml("ext", `Część 3: Rozszerzone (${Object.keys(MODULES_EXT).length})`, extHtml, true),
     groupHtml("extra", `Część 4: Cyberbezpieczeństwo (${Object.keys(MODULES_EXTRA).length})`, extraHtml, true),
+    groupHtml("osint", `Część 5: OSINT (${Object.keys(MODULES_OSINT).length})`, osintHtml, true),
     groupHtml("glossary_grp", "Baza Wiedzy", glossHtml, false),
-    groupHtml("stories", "Praktyka", storiesHtml, false),
+    groupHtml("stories", "Praktyka", storiesHtml + osintLabsHtml, false),
     groupHtml("tests", "Testy i Raport", quizzesHtml + `<button class="nav-item" data-view="report"><span>📄 Raport i Podsumowanie</span></button>`, false)
   ].join("");
 
@@ -177,9 +189,10 @@ function buildNav() {
 function calcProgress() {
   const r = READ_KEYS.filter(k => state.read[k]).length;
   const s = Object.keys(state.storiesDone).length;
+  const l = Object.keys(state.osintLabsDone || {}).length;
   const q = QUIZ_DEFS.filter(def => state.quizzes[def.key] !== null && state.quizzes[def.key] !== undefined).length;
-  const total = READ_KEYS.length + STORIES.length + QUIZ_DEFS.length;
-  return total === 0 ? 0 : Math.round(((r + s + q) / total) * 100);
+  const total = READ_KEYS.length + STORIES.length + OSINT_LABS.length + QUIZ_DEFS.length;
+  return total === 0 ? 0 : Math.round(((r + s + l + q) / total) * 100);
 }
 
 function updateProgressAndNav() {
@@ -206,6 +219,13 @@ function updateProgressAndNav() {
     const sCount = Object.keys(state.storiesDone).length;
     sEl.textContent = `${sCount}/${STORIES.length}`;
     sEl.classList.toggle("done", STORIES.length > 0 && sCount === STORIES.length);
+  }
+
+  const lEl = document.getElementById("chk_osint_labs");
+  if (lEl) {
+    const lCount = Object.keys(state.osintLabsDone || {}).length;
+    lEl.textContent = `${lCount}/${OSINT_LABS.length}`;
+    lEl.classList.toggle("done", OSINT_LABS.length > 0 && lCount === OSINT_LABS.length);
   }
 
   QUIZ_DEFS.forEach(q => {
@@ -248,6 +268,7 @@ function render() {
   if (ALL_MODULES[v]) return renderLesson(v, ALL_MODULES[v]);
   if (v === "glossary") return renderGlossary();
   if (v === "stories") return renderStories();
+  if (v === "osint_labs") return renderOsintLabs();
   if (v.startsWith("quiz_")) {
     const key = v.replace("quiz_", "");
     const def = QUIZ_DEFS.find(q => q.key === key);
@@ -262,7 +283,7 @@ function renderHome() {
   const readCount = READ_KEYS.filter(k => state.read[k]).length;
   const totalQuestions = QUIZ_DEFS.reduce((acc, q) => acc + (q.questions ? q.questions.length : 0), 0);
   const firstKey = Object.keys(ALL_MODULES)[0];
-  const partsCount = [MODULES_BHP, MODULES_RODO, MODULES_EXT, MODULES_EXTRA].filter(
+  const partsCount = [MODULES_BHP, MODULES_RODO, MODULES_EXT, MODULES_EXTRA, MODULES_OSINT].filter(
     grp => Object.keys(grp).length > 0
   ).length;
 
@@ -535,162 +556,69 @@ function renderStories() {
   renderStep(s.options, "Twoja decyzja:", false);
 }
 
-function startOrRenderQuiz(def) {
-  const { key, title, questions: list, isTF } = def;
-  if (!activeQuiz || activeQuiz.key !== key) {
-    activeQuiz = { key, title, list, idx: 0, score: 0, answered: false, isTF };
-  }
-  const qz = activeQuiz;
-
-  if (!qz.list || !qz.list.length) {
-    container.innerHTML = `<div class="card"><h1>${title}</h1><p class="muted">Brak pytań w tym teście.</p></div>`;
+function renderOsintLabs() {
+  if (!OSINT_LABS.length) {
+    container.innerHTML = `<div class="card"><h1>Zadania OSINT</h1><p class="muted">Brak zadań praktycznych.</p></div>`;
     return;
   }
 
-  if (qz.idx >= qz.list.length) {
-    const pct = Math.round((qz.score / qz.list.length) * 100);
-    state.quizzes[key] = { score: qz.score, total: qz.list.length, pct };
-    saveState();
-    container.innerHTML = `
-      <div class="card">
-        <span class="eyebrow">Wynik Testu</span>
-        <h1>${qz.title}</h1>
-        <div class="stat-grid">
-          <div class="stat-card"><div class="stat-num">${qz.score}/${qz.list.length}</div><div class="stat-lbl">Poprawne odpowiedzi</div></div>
-          <div class="stat-card"><div class="stat-num">${pct}%</div><div class="stat-lbl">Wynik procentowy</div></div>
-          <div class="stat-card"><div class="stat-num">${pct >= 75 ? "ZAL." : "POWT."}</div><div class="stat-lbl">${pct >= 75 ? "Bardzo dobry wynik" : "Warto powtórzyć"}</div></div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="retryQuizBtn">Rozwiąż test ponownie</button>
-          <button class="btn btn-accent" onclick="go('report')">Przejdź do Raportu →</button>
-          <button class="btn btn-outline" onclick="go('home')">Strona główna</button>
-        </div>
-      </div>
-    `;
-    document.getElementById("retryQuizBtn").addEventListener("click", () => {
-      activeQuiz = null;
-      startOrRenderQuiz(def);
-    });
-    return;
-  }
-
-  const item = qz.list[qz.idx];
-  const opts = isTF ? ["Prawda", "Fałsz"] : item.opts;
-  const correctIdx = isTF ? (item.a ? 0 : 1) : item.a;
+  const doneCount = Object.keys(state.osintLabsDone || {}).length;
   const letters = ["A", "B", "C", "D"];
 
   container.innerHTML = `
     <div class="card">
-      <span class="eyebrow">Test Interaktywny</span>
-      <h1>${qz.title}</h1>
-      <div class="quiz-meta">
-        <span>Pytanie ${qz.idx + 1} z ${qz.list.length}</span>
-        <span>Wynik bieżący: ${qz.score} pkt</span>
-      </div>
-      <h2 style="margin-top:8px;color:var(--text-main);">${item.q}</h2>
-      <div class="choice-list" id="quizChoices">
-        ${opts.map((o, i) => `
-          <button class="choice-btn" data-i="${i}">
-            <span class="choice-letter">${letters[i] || i + 1}</span>
-            <span>${o}</span>
-          </button>
-        `).join("")}
-      </div>
-      <div id="quizFb"></div>
-    </div>
-  `;
-
-  document.querySelectorAll("#quizChoices .choice-btn").forEach(btn =>
-    btn.addEventListener("click", () => {
-      if (qz.answered) return;
-      qz.answered = true;
-      const i = Number(btn.dataset.i);
-      const ok = i === correctIdx;
-      if (ok) qz.score++;
-      document.querySelectorAll("#quizChoices .choice-btn").forEach((b, j) => {
-        b.disabled = true;
-        if (j === correctIdx) b.classList.add("correct");
-        else if (j === i) b.classList.add("wrong");
-      });
-      document.getElementById("quizFb").innerHTML = `
-        <div class="feedback ${ok ? "ok" : "bad"}">
-          <strong class="fb-head">${ok ? "✓ Poprawna odpowiedź!" : "✗ Błędna odpowiedź"}</strong>
-          ${item.exp}
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="nextQ">${qz.idx + 1 < qz.list.length ? "Następne pytanie →" : "Zobacz wynik końcowy →"}</button>
-        </div>
-      `;
-      document.getElementById("nextQ").addEventListener("click", () => {
-        qz.idx++;
-        qz.answered = false;
-        startOrRenderQuiz(def);
-      });
-    })
-  );
-}
-
-function renderReport() {
-  const pct = calcProgress();
-  const readCount = READ_KEYS.filter(k => state.read[k]).length;
-  const storiesCount = Object.keys(state.storiesDone).length;
-
-  const quizRows = QUIZ_DEFS.map(q => {
-    const res = state.quizzes[q.key];
-    return `<tr><td>${q.title}</td><td>${res ? `${res.score}/${res.total} (${res.pct}%)` : "—"}</td></tr>`;
-  }).join("");
-
-  const textLines = [
-    "=== RAPORT UKOŃCZENIA: SAFEHUB ===",
-    `Data wygenerowania: ${new Date().toLocaleDateString("pl-PL")}`,
-    `Całkowity postęp kursu: ${pct}%`,
-    `Przeczytane moduły i encyklopedia: ${readCount}/${READ_KEYS.length}`,
-    `Ukończone historie z życia: ${storiesCount}/${STORIES.length}`,
-    ...QUIZ_DEFS.map(q => {
-      const r = state.quizzes[q.key];
-      return r ? `${q.title}: ${r.score}/${r.total} (${r.pct}%)` : `${q.title}: nie rozwiązano`;
-    })
-  ];
-
-  container.innerHTML = `
-    <div class="card">
-      <span class="eyebrow">Podsumowanie Kursu</span>
-      <h1>Raport Postępu i Wyników</h1>
-      <div class="stat-grid">
-        <div class="stat-card"><div class="stat-num">${pct}%</div><div class="stat-lbl">Całkowity postęp</div></div>
-        <div class="stat-card"><div class="stat-num">${readCount}/${READ_KEYS.length}</div><div class="stat-lbl">Moduły + Encyklopedia</div></div>
-        <div class="stat-card"><div class="stat-num">${storiesCount}/${STORIES.length}</div><div class="stat-lbl">Historie z życia</div></div>
-      </div>
-
-      ${QUIZ_DEFS.length ? `
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Test</th><th>Wynik</th></tr></thead>
-            <tbody>${quizRows}</tbody>
-          </table>
-        </div>
-      ` : ""}
-
-      <h3>Tekst raportu do skopiowania:</h3>
-      <textarea id="reportArea" readonly style="width:100%;height:190px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-subtle);color:var(--text-main);font-family:monospace;font-size:13px;">${textLines.join("\n")}</textarea>
-
+      <span class="eyebrow">Część 5 • Warsztat (${doneCount}/${OSINT_LABS.length})</span>
+      <h1>Zadania praktyczne OSINT</h1>
+      <p class="muted">Krótkie scenariusze decyzyjne z zakresu doboru źródeł, weryfikacji, metadanych i OPSEC.</p>
+      ${OSINT_LABS.map((lab, idx) => {
+        const status = (state.osintLabsDone || {})[lab.id];
+        return `
+          <div class="info-box ${status === "ok" ? "teal" : ""}" style="margin-bottom:18px;">
+            <span class="tag">${lab.domain}</span>
+            <h2 style="margin:6px 0 6px;">${lab.title}</h2>
+            <p style="margin-bottom:10px;">${lab.briefing}</p>
+            <div class="choice-list" data-lab="${lab.id}">
+              ${lab.options.map((opt, i) => `
+                <button class="choice-btn" type="button" data-idx="${idx}" data-opt="${i}">
+                  <span class="choice-letter">${letters[i]}</span>
+                  <span>${opt.t}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="feedback" id="lab_fb_${lab.id}" style="display:none;"></div>
+          </div>
+        `;
+      }).join("")}
       <div class="btn-row">
-        <button class="btn btn-accent" id="copyBtn">Kopiuj raport do schowka</button>
-        <button class="btn btn-primary" onclick="window.print()">Drukuj / Zapisz jako PDF</button>
-        <button class="btn btn-outline" onclick="go('home')">Wróć na stronę główną</button>
+        <button class="btn btn-primary" onclick="go('quiz_osint')">Przejdź do Testu OSINT (8) →</button>
       </div>
     </div>
   `;
 
-  document.getElementById("copyBtn").addEventListener("click", () => {
-    const area = document.getElementById("reportArea");
-    area.select();
-    try {
-      document.execCommand("copy");
-      toast("Raport skopiowany do schowka!");
-    } catch (e) {
-      toast("Zaznacz tekst i naciśnij Ctrl+C.");
-    }
+  container.querySelectorAll(".choice-list[data-lab]").forEach(list => {
+    const labId = list.dataset.lab;
+    const lab = OSINT_LABS.find(item => item.id === labId);
+    if (!lab) return;
+
+    list.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const optIdx = Number(btn.dataset.opt);
+        const chosen = lab.options[optIdx];
+        list.querySelectorAll(".choice-btn").forEach((b, j) => {
+          b.disabled = true;
+          if (lab.options[j].ok) b.classList.add("correct");
+          else if (j === optIdx) b.classList.add("wrong");
+        });
+        state.osintLabsDone = { ...(state.osintLabsDone || {}), [labId]: chosen.ok ? "ok" : "done" };
+        saveState();
+        const fb = document.getElementById(`lab_fb_${labId}`);
+        if (fb) {
+          fb.style.display = "block";
+          fb.className = `feedback ${chosen.ok ? "ok" : "bad"}`;
+          fb.innerHTML = `<strong class="fb-head">${chosen.ok ? "✓ Poprawnie" : "✗ Do poprawy"}</strong>${chosen.fb}`;
+        }
+      });
+    });
   });
 }
 
