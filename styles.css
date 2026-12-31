@@ -881,4 +881,7 @@ th {
     background: #ffffff !important;
     color: #000000 !important;
   }
+.table-wrap { overflow: visible; margin: 14px 0; } 
+  @media (max-width: 900px) { .table-wrap { overflow-x: auto; } 
+                              .mobile-bar { display: flex; }
 }
