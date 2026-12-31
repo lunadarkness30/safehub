@@ -140,8 +140,8 @@ Object.assign(window.SAFEHUB_DATA.extra, {
     navLabel: "4.5 Linux Hardening & Windows Internals",
     eyebrow: "Część 4 • Blok A • Moduł 4.5",
     title: "Bezpieczeństwo systemów operacyjnych: Linux Hardening i Windows Internals",
-    nextView: "quiz_cyber",
-    nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
+    nextView: "cyber_6",
+    nextLabel: "Dalej: 4.6 Sieci oczami atakującego (OSI, DNS, BGP) →",
     html: `
       <h2>1. Linux Hardening i mechanizmy jądra</h2>
       <ul class="clean">
@@ -158,82 +158,189 @@ Object.assign(window.SAFEHUB_DATA.extra, {
         <li><strong>UAC (User Account Control) i Integrity Levels:</strong> procesy działają na poziomach <em>Low, Medium, High, System</em>. Pamiętaj: Microsoft oficjalnie uznaje, że <strong>UAC nie jest granicą bezpieczeństwa</strong> (<em>security boundary</em>) — istnieje wiele znanych technik <em>UAC Bypass</em> (np. <code>fodhelper.exe</code>).</li>
       </ul>
     `
+  },
+  cyber_6: {
+    navLabel: "4.6 Sieci, ARP, DNS i BGP",
+    eyebrow: "Część 4 • Blok B • Moduł 4.6",
+    title: "Model OSI / TCP-IP oczami atakującego: ARP, VLAN, DNS i BGP",
+    nextView: "cyber_7",
+    nextLabel: "Dalej: 4.7 Firewalle, WAF, IDS/IPS i Honeypoty →",
+    html: `
+      <p class="muted">Znajomość protokołów sieciowych na poziomie pakietów (L2–L7) to podstawa zarówno dla pentestera, jak i analityka SOC. Większość klasycznych protokołów projektowano bez uwierzytelniania.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Warstwa</th><th>Atak</th><th>Mechanizm działania i obrona</th></tr></thead>
+          <tbody>
+            <tr><td><strong>L2 (Data Link)</strong></td><td><strong>ARP Spoofing / Poisoning</strong></td><td>Atakujący rozsyła fałszywe odpowiedzi ARP, wiążąc swoje MAC z IP bramy (<em>Man-in-the-Middle</em>). Obrona: <strong>DAI (Dynamic ARP Inspection)</strong> oraz statyczne wpisy ARP.</td></tr>
+            <tr><td><strong>L2 (Switch)</strong></td><td><strong>VLAN Hopping</strong></td><td>Przeskakiwanie między izolowanymi sieciami VLAN (<em>Switch Spoofing</em> lub <em>Double Tagging</em> 802.1Q). Obrona: wyłączenie DTP, nieużywane porty w osobnym VLAN, zmiana natywnego VLAN.</td></tr>
+            <tr><td><strong>L3/L4 (IP/TCP)</strong></td><td><strong>IP Spoofing &amp; SYN Flood</strong></td><td>Podszywanie źródłowego IP lub zalewanie serwera pakietami SYN bez domykania 3-way handshake. Obrona: filtrowanie <em>BCP 38 / uRPF</em>, <strong>SYN Cookies</strong>.</td></tr>
+            <tr><td><strong>L7 (DNS)</strong></td><td><strong>DNS Cache Poisoning</strong></td><td>Zatrucie pamięci podręcznej resolvera fałszywym rekordem A/AAAA. Obrona: <strong>DNSSEC</strong> (podpisy kryptograficzne), losowy port źródłowy i <strong>DoH / DoT</strong> (szyfrowany DNS).</td></tr>
+            <tr><td><strong>Internet (Routing)</strong></td><td><strong>BGP Hijacking</strong></td><td>Ogłoszenie nieuprawnionego prefiksu IP do globalnej tablicy routingu (wyciek lub przekierowanie ruchu całych państw/operatorów). Obrona: <strong>RPKI (ROA)</strong> i filtrowanie prefiksów.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info-box warn"><strong>Ciekawostka (YouTube &amp; Pakistan 2008):</strong> W 2008 roku pakistański operator telekomunikacyjny próbował zablokować YouTube wewnątrz kraju za pomocą fałszywej trasy BGP. Przez błąd ogłosił ją jednak globalnie — na ponad 2 godziny <strong>cały światowy ruch do YouTube</strong> trafiał do Pakistanu!</div>
+      <h2>Rozszerzenie L2–L7: Detale protokołów, narzedzia i mitigacje</h2>
+      <ul class="clean">
+        <li><strong>IPv6 Neighbor Discovery (NDP) &amp; SLAAC:</strong> odpowiednik ARP w IPv6 — podatny na <em>Router Advertisement (RA) Flood / Spoofing</em> (MITM na poziomie bramy). Obrona: <strong>RA Guard</strong> i <strong>DHCPv6 Guard</strong> na switchach.</li>
+        <li><strong>LLDP / CDP &amp; STP:</strong> protokoły odkrywania sąsiadów (ujawniają topologię i wersje IOS/firmware) oraz Spanning Tree (atak <em>TC Flood / Root Bridge takeover</em>). Obrona: <strong>BPDU Guard</strong> i <strong>Root Guard</strong>.</li>
+        <li><strong>DNS Tunneling &amp; NXDOMAIN Flood:</strong> eksfiltracja danych przez zapytania TXT/NULL do kontrolowanej domeny (np. <code>dnscat2</code>, <code>iodine</code>). Wykrywanie: wysoka entropia subdomen, nietypowa długość zapytań, analiza w SIEM/Zeek.</li>
+        <li><strong>DoH / DoT vs widoczność SOC:</strong> szyfrowany DNS utrudnia pasywne filtrowanie na firewallu, dlatego w sieciach korporacyjnych stosuje się <strong>DNS Canary Domains</strong> i blokadę nieautoryzowanych resolverów.</li>
+        <li><strong>RPKI (Resource Public Key Infrastructure):</strong> kryptograficzne wiązanie prefiksu IP i ASN (obiekty <strong>ROA</strong>). Chroni przed częścią przypadków BGP hijacking, ale nie zastępuje w pełni <em>Route Leaks</em> i filtrowania IRR.</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Artefakt / Narzędzie</th><th>Rola w analizie sieci</th><th>Na co patrzy analityk</th></tr></thead>
+          <tbody>
+            <tr><td><code>tcpdump</code> / <code>Wireshark</code></td><td>Przechwyt i dekodowanie ramek/pakietów</td><td>Retransmisje TCP, resetowanie sesji, niestandardowe porty, nagłówki TLS</td></tr>
+            <tr><td><code>Zeek</code></td><td>Logi przepływów i protokołów (<code>conn.log</code>, <code>dns.log</code>)</td><td>Beaconing C2 (regularne interwały), nietypowe User-Agent, transfery dużych plików</td></tr>
+            <tr><td><code>arp -a</code> / <code>ip neigh</code></td><td>Podgląd tablicy sąsiedztwa L2/L3</td><td>Duplikaty MAC dla IP bramy, przejścia stanu <code>REACHABLE</code> → <code>STALE</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    `
+  },
+  cyber_7: {
+    navLabel: "4.7 Firewalle, WAF, IDS/IPS",
+    eyebrow: "Część 4 • Blok B • Moduł 4.7",
+    title: "Firewalle, WAF, IDS/IPS, DMZ, mikrosegmentacja i Honeypoty",
+    nextView: "cyber_8",
+    nextLabel: "Dalej: 4.8 Bezpieczeństwo poczty (SPF/DKIM/DMARC) →",
+    html: `
+      <h2>1. Rodzaje zapór sieciowych i systemów wykrywania</h2>
+      <ul class="clean">
+        <li><strong>Stateful Firewall vs NGFW:</strong> klasyczny firewall śledzi stan połączeń (L3/L4: IP, port, TCP state). <strong>NGFW (Next-Gen Firewall)</strong> dodatkowo rozpoznaje aplikacje (L7), integruje IPS i inspekcję SSL/TLS.</li>
+        <li><strong>WAF (Web Application Firewall):</strong> chroni aplikacje HTTP/HTTPS przed atakami z <em>OWASP Top 10</em> (SQLi, XSS, SSRF, boty). Pamiętaj: WAF to <strong>ochrona kompensacyjna</strong>, a nie zamiennik bezpiecznego kodu!</li>
+        <li><strong>IDS vs IPS:</strong> <em>IDS</em> (Intrusion Detection System, np. Snort, Suricata, Zeek) działa pasywnie (tylko wykrywa i alarmuje). <em>IPS</em> działa <em>inline</em> i automatycznie blokuje złośliwy ruch — ale błędna reguła (<em>False Positive</em>) może zablokować legalnych użytkowników.</li>
+      </ul>
+      <h2>2. Segmentacja sieci: DMZ, Mikrosegmentacja &amp; Honeypoty</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>DMZ (Strefa zdemilitaryzowana)</strong>
+          <p class="muted">Izolowany segment sieci między Internetem a wewnętrznym LAN-em. Umieszcza się tam usługi publiczne (WWW, DNS, proxy, brama poczty), aby przejęcie serwera WWW nie dawało prostego dostępu do bazy firmowej.</p>
+        </div>
+        <div class="info-box teal">
+          <strong>Honeypoty i Canary Tokens</strong>
+          <p class="muted">Celowo wystawione pułapki (<em>low-interaction</em> emulują porty, np. Cowrie; <em>high-interaction</em> to prawdziwy system). Ponieważ żaden legalny użytkownik nie powinien ich dotykać, <strong>każde połączenie to niemal 100% pewne wykrycie intruza</strong>.</p>
+        </div>
+      </div>
+      <h2>3. Techniki omijania zapór i zasady projektowania reguł</h2>
+      <ul class="clean">
+        <li><strong>Evasion na poziomie WAF/IDS:</strong> podwójne kodowanie URL, mieszanie wielkości liter, komentarze SQL (<code>/*!50000UNION*/</code>), <em>HTTP Parameter Pollution</em> oraz <em>Request Smuggling</em> (rozjazd <code>Content-Length</code> vs <code>Transfer-Encoding</code>).</li>
+        <li><strong>Mikrosegmentacja i East-West traffic:</strong> w architekturze Zero Trust kluczowy jest ruch wewnątrz serwerowni (host-to-host firewall, eBPF/Cilium, mTLS), bo klasyczny firewall brzegowy nie widzi ruchu lateralnego.</li>
+        <li><strong>Zasady higieny reguł:</strong> domyślny <code>DROP/DENY</code> na końcu, unikanie reguł <code>ANY/ANY</code>, jawne komentarze z numerem zgłoszenia/właścicielem, regularny przegląd <em>shadowed/unused rules</em>.</li>
+      </ul>
+    `
+  },
+  cyber_8: {
+    navLabel: "4.8 Poczta: SPF, DKIM, DMARC",
+    eyebrow: "Część 4 • Blok B • Moduł 4.8",
+    title: "Bezpieczeństwo poczty: SPF, DKIM, DMARC, MTA-STS i analiza nagłówków",
+    nextView: "cyber_9",
+    nextLabel: "Dalej: 4.9 VPN i bezpieczeństwo Wi-Fi (WPA3) →",
+    html: `
+      <p class="muted">Protokół <strong>SMTP</strong> sam z siebie nie weryfikuje nadawcy (każdy może wpisać dowolny adres <code>From:</code>). Dlatego stosuje się trójcę zabezpieczeń opartych na rekordach <strong>DNS TXT</strong>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mechanizm</th><th>Jak działa</th><th>Przykład wpisu / polityki</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SPF</strong></td><td>Lista adresów IP/serwerów uprawnionych do wysyłania poczty w imieniu domeny.</td><td><code>v=spf1 include:_spf.google.com -all</code> (<code>-all</code> to twarde odrzucenie, <code>~all</code> to softfail).</td></tr>
+            <tr><td><strong>DKIM</strong></td><td>Kryptograficzny podpis (RSA/Ed25519) w nagłówku wiadomości, weryfikowany kluczem publicznym z DNS — gwarantuje <strong>integralność</strong> i autentyczność.</td><td><code>selector._domainkey.domena.pl</code></td></tr>
+            <tr><td><strong>DMARC</strong></td><td>Łączy SPF + DKIM z zasadą <strong>Alignment</strong> (zgodność domeny w <code>From:</code>) i mówi odbiorcy, co zrobić z fałszywką + gdzie słać raporty.</td><td><code>p=none</code> (tylko monitoring), <code>p=quarantine</code> (spam), <code>p=reject</code> (całkowite odrzucenie).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Dodatki i ręczna analiza nagłówków e-mail</h2>
+      <ul class="clean">
+        <li><strong>MTA-STS &amp; DANE:</strong> wymuszają szyfrowanie TLS między serwerami pocztowymi (ochrona przed downgrade/podsłuchem).</li>
+        <li><strong>BIMI:</strong> wyświetla zweryfikowane logo firmy przy mailu (wymaga wdrożonego <code>DMARC p=reject</code>).</li>
+        <li><strong>Jak czytać nagłówki (Headers)?</strong> Czytaj linie <code>Received:</code> <strong>od dołu do góry</strong> — dolny wpis to pierwszy serwer (często prawdziwe źródło). Sprawdź też <code>Return-Path:</code>, <code>Reply-To:</code> (czy różni się od <code>From:</code>?) oraz <code>Authentication-Results:</code>.</li>
+        <li><strong>ARC (Authenticated Receivedleigh / Receiving Chain):</strong> zachowuje wyniki uwierzytelniania przy przekazywaniu maila przez listy dyskusyjne lub forwardery, gdzie SPF potrafi się złamać.</li>
+        <li><strong>BEC vs Spoofing:</strong> w atakach <em>Lookalike / Cousin Domain</em> (np. <code>firma-support.com</code>) SPF, DKIM i DMARC mogą przejść poprawnie — dlatego kluczowe są filtry behawioralne, MFA odporne na phishing i procedury potwierdzania przelewów poza mailem.</li>
+      </ul>
+    `
+  },
+  cyber_9: {
+    navLabel: "4.9 VPN i bezpieczeństwo Wi-Fi",
+    eyebrow: "Część 4 • Blok B • Moduł 4.9",
+    title: "VPN (WireGuard, IPsec, OpenVPN) i bezpieczeństwo Wi-Fi (WPA3, Evil Twin)",
+    nextView: "cyber_10",
+    nextLabel: "Dalej: 4.10 Active Directory i Kerberoasting →",
+    html: `
+      <h2>1. Protokoły VPN — porównanie</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Protokół</th><th>Kryptografia / Transport</th><th>Zastosowanie i cechy</th></tr></thead>
+          <tbody>
+            <tr><td><strong>WireGuard</strong></td><td>UDP, ChaCha20-Poly1305, Curve25519</td><td>Nowoczesny, ultraszybki, ok. 4 000 linii kodu (łatwy do audytu). Domyślny wybór w nowoczesnych sieciach.</td></tr>
+            <tr><td><strong>IPsec (IKEv2)</strong></td><td>ESP/AH, AES-GCM</td><td>Standard korporacyjny do połączeń <em>site-to-site</em> oraz stabilny na telefonach (MOBIKE przy zmianie Wi-Fi/LTE).</td></tr>
+            <tr><td><strong>OpenVPN</strong></td><td>UDP lub TCP/443 (TLS)</td><td>Bardzo elastyczny (łatwo omija restrykcyjne firewalle przez TCP 443), ale cięższy i wolniejszy od WireGuard.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>2. Bezpieczeństwo sieci bezprzewodowych (Wi-Fi)</h2>
+      <ul class="clean">
+        <li><strong>WEP → WPA → WPA2 → WPA3:</strong> WEP łamie się w sekundy. WPA2-PSK jest podatny na łamanie 4-way handshake offline oraz atak <strong>KRACK</strong> (ponowna instalacja klucza). <strong>WPA3</strong> wprowadza <strong>SAE (Dragonfly)</strong>, zapewniając odporność na słownikowe ataki offline i PFS.</li>
+        <li><strong>WPA2/3-Enterprise (802.1X):</strong> każdy użytkownik ma własne poświadczenia lub certyfikat (serwer RADIUS) — standard w firmach i uczelniach (np. <em>eduroam</em>).</li>
+        <li><strong>Evil Twin (Zły bliźniak) &amp; Deauth Attack:</strong> atakujący rozłącza klienta pakietami <em>deauthentication</em> (niezaszyfrowane bez PMF/802.11w!) i wystawia fałszywy punkt dostępowy o identycznej nazwie (SSID), aby przejąć ruch lub wyłudzić hasło przez <em>Captive Portal</em>.</li>
+        <li><strong>Split Tunneling vs Full Tunnel VPN:</strong> <em>split tunneling</em> kieruje do VPN tylko ruch firmowy, co poprawia wydajność, ale zwiększa ryzyko <em>pivoting</em> (atak na host w sieci domowej/IoT → tunel → LAN).</li>
+        <li><strong>NAC (Network Access Control):</strong> weryfikuje stan urządzenia (<em>posture</em>: szyfrowanie dysku, EDR, łaty) przed wpuszczeniem do VLAN-u.</li>
+      </ul>
+    `
+  },
+  cyber_10: {
+    navLabel: "4.10 Active Directory & Kerberoasting",
+    eyebrow: "Część 4 • Blok B • Moduł 4.10",
+    title: "Active Directory: BloodHound, Kerberoasting, AS-REP Roasting, Pass-the-Hash i Golden Ticket",
+    nextView: "quiz_cyber",
+    nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
+    html: `
+      <p class="muted"><strong>Active Directory (AD)</strong> zarządza tożsamościami i komputerami w większości średnich i dużych firm. Atakujący niemal zawsze dążą do przejęcia konta <strong>Domain Admin (DA)</strong>.</p>
+      <ul class="clean">
+        <li><strong>BloodHound:</strong> narzędzie grafowe mapujące ścieżki eskalacji uprawnień w AD (np. kto należy do której grupy, gdzie ma sesję administrator, jakie ma prawa ACL/GenericAll).</li>
+        <li><strong>Kerberoasting:</strong> każdy uwierzytelniony użytkownik domeny może poprosić KDC o bilet usługi (TGS) dla konta z ustawionym <strong>SPN</strong>. Bilet jest zaszyfrowany hashem hasła tego konta — atakujący zrzuca go i łamie <strong>offline</strong> (Hashcat). Obrona: długie losowe hasła lub <strong>gMSA</strong>.</li>
+        <li><strong>AS-REP Roasting:</strong> jeśli konto ma wyłączoną pre-autentykację Kerberos (<code>DONT_REQ_PREAUTH</code>), atakujący może pobrać zaszyfrowaną odpowiedź bez znajomości hasła i łamać ją offline.</li>
+        <li><strong>Pass-the-Hash (PtH):</strong> w NTLM wystarczy znać <strong>hash NT</strong> hasła (bez jego łamania!), aby uwierzytelnić się jako dana osoba w sieci LAN.</li>
+        <li><strong>Golden Ticket vs Silver Ticket:</strong> <em>Golden Ticket</em> to sfałszowany bilet <strong>TGT</strong> podpisany wykradzionym hashem konta <code>krbtgt</code> (daje pełny dostęp do całej domeny na lata!). <em>Silver Ticket</em> to sfałszowany bilet <strong>TGS</strong> dla pojedynczej usługi (np. CIFS/HTTP).</li>
+      </ul>
+      <h2>Dodatkowe wektory AD, telemetria SOC i hardening</h2>
+      <ul class="clean">
+        <li><strong>AD CS (Certificate Services — ESC1–ESC8):</strong> błędne szablony certyfikatów pozwalają uzyskać certyfikat kliencki na konto Domain Admina i zalogować się przez PKINIT (często trudniejsze do wykrycia niż klasyczne hasła).</li>
+        <li><strong>Delegacje (Unconstrained / Constrained / RBCD):</strong> nieograniczona delegacja na serwerze pozwala przechwycić i użyć TGT admina łączącego się z tym hostem.</li>
+        <li><strong>Kluczowe Event ID dla Blue Teamu:</strong> <code>4624</code> (logowanie, zwracaj uwagę na Logon Type 3/9/10), <code>4662</code> (zmiany ACL/uprawnień w AD), <code>4769</code> (żądanie TGS — wskaźnik Kerberoasting z RC4), <code>4776</code> (NTLM).</li>
+        <li><strong>LDAP Signing &amp; EPA:</strong> wymuszenie podpisywania LDAP i Extended Protection for Authentication ogranicza ataki relay (np. NTLM Coercion typu <em>PetitPotam / PrinterBug</em>).</li>
+      </ul>
+      <div class="info-box warn"><strong>Jak bronić AD?</strong> Wdrożenie modelu <strong>Tiering</strong> (Tier 0 = Kontrolery Domeny, Tier 1 = Serwery, Tier 2 = Stacje robocze), zakaz logowania Domain Admina na zwykłe stacje, <strong>Protected Users</strong>, gMSA, oraz podwójna rotacja hasła <code>krbtgt</code> po incydencie.</div>
+    `
   }
 });
 
-// Rejestracja Testu Cyberbezpieczeństwa (10 pytań)
-window.SAFEHUB_DATA.quizzes.push({
-  key: "cyber",
-  navLabel: "💻 Test Cyberbezpieczeństwa (10)",
-  title: "Test Cyberbezpieczeństwa (10 pytań)",
-  isTF: false,
-  questions: [
-    { q: "Czym jest 'quishing'?", opts: ["Phishingiem wykorzystującym fałszywe kody QR (np. na parkomacie lub w mailu)", "Szyfrowaniem dysku", "Aktualizacją przeglądarki", "Rodzajem kopii zapasowej"], a: 0, exp: "Quishing to atak socjotechniczny, w którym ofiara skanuje podmieniony kod QR prowadzący do fałszywej strony." },
-    { q: "Co oznacza skrót BEC (Business Email Compromise / CEO Fraud)?", opts: ["Podszywanie się pod przełożonego w mailu w celu wyłudzenia przelewu lub danych", "Bezpieczną chmurę firmową", "Certyfikat SSL", "Tryb awaryjny systemu"], a: 0, exp: "Atak BEC bazuje na autorytecie przełożonego i presji czasu." },
-    { q: "Który element najmocniej chroni konto, nawet jeśli przestępca pozna Twoje hasło?", opts: ["Uwierzytelnianie wieloskładnikowe (MFA/2FA)", "Wyłączenie monitora", "Krótsze hasło", "Zapisanie hasła w pliku .txt"], a: 0, exp: "MFA/2FA wymaga drugiego składnika (np. aplikacji lub klucza sprzętowego)." },
-    { q: "Na czym polega zasada kopii zapasowych 3-2-1?", opts: ["3 kopie danych, na 2 różnych nośnikach, z czego min. 1 kopia poza lokalizacją (offsite/offline)", "3 hasła, 2 maile, 1 pendrive", "3 dni na backup, 2 serwery, 1 administrator", "Backup tylko raz w roku"], a: 0, exp: "Model 3-2-1 chroni przed ransomware, awarią sprzętu i pożarem serwerowni." },
-    { q: "Co powinieneś zrobić z pendrive’em znalezionym na parkingu przed biurem?", opts: ["Nie podłączać do komputera służbowego i zgłosić zgodnie z procedurą IT/rzeczy znalezionych", "Podłączyć na sekundę, by sprawdzić nazwę pliku", "Podłączyć do komputera kolegi", "Zformatować go od razu w pracy"], a: 0, exp: "Nieznany nośnik może zawierać złośliwe oprogramowanie (atak USB drop / badUSB)." },
-    { q: "Jak bezpiecznie przesłać hasło do zaszyfrowanego załącznika z danymi osobowymi?", opts: ["Innym kanałem komunikacji (np. SMS lub telefon)", "W treści tego samego maila", "W tytule maila", "W stopce wiadomości"], a: 0, exp: "Przesłanie hasła tym samym mailem całkowicie niweczy sens szyfrowania pliku." },
-    { q: "Co zrobić jako pierwszą rzecz, gdy podejrzewasz infekcję ransomware na swoim komputerze?", opts: ["Odłączyć komputer od sieci (Wi-Fi/LAN) i natychmiast powiadomić dział IT/IOD", "Zapłacić okup z własnej karty", "Nic nie mówić i zrestartować komputer 5 razy", "Wysłać zainfekowany plik koledze do sprawdzenia"], a: 0, exp: "Odłączenie od sieci hamuje rozprzestrzenianie się szyfrowania po zasobach firmowych." },
-    { q: "Czym jest 'vishing'?", opts: ["Atakiem socjotechnicznym realizowanym przez telefon (głos)", "Wiadomością SMS o paczce", "Złośliwym makrem w Wordzie", "Kradzieżą monitora"], a: 0, exp: "Vishing (voice phishing) to wyłudzanie danych i kodów przez połączenie telefoniczne." },
-    { q: "Które zabezpieczenie jest kluczowe podczas pracy na publicznym Wi-Fi?", opts: ["Tunel VPN", "Wyłączenie blokady ekranu", "Używanie tego samego hasła wszędzie", "Zwiększenie jasności ekranu"], a: 0, exp: "VPN szyfruje cały ruch sieciowy między Twoim urządzeniem a siecią firmową." },
-    { q: "Gdzie w Polsce można zgłosić incydent cyberbezpieczeństwa (np. stronę phishingową)?", opts: ["Do zespołu CERT Polska (incydent.cert.pl)", "Do Urzędu Pracy", "Do biblioteki gminnej", "Do GUS"], a: 0, exp: "CERT Polska przyjmuje zgłoszenia incydentów i dodaje fałszywe domeny do listy ostrzeżeń." }
-  ]
-});
-
-// Dopisanie wszystkich 42 haseł do Encyklopedii Pojęć (jednym poprawnym push)
+// Dopisanie nowych haseł z Bloku B (4.6–4.10) do Encyklopedii Pojęć
 window.SAFEHUB_DATA.encyklopedia.push(
-  // Ogólne
-  { t: "Phishing / Smishing / Vishing", c: "CYBER", d: "Ataki socjotechniczne wyłudzające dane lub pieniądze przez e-mail (phishing), SMS (smishing) albo rozmowę telefoniczną (vishing)." },
-  { t: "Quishing", c: "CYBER", d: "Odmiana phishingu wykorzystująca fałszywe kody QR (np. naklejone na parkomacie lub wklejone do wiadomości)." },
-  { t: "BEC (CEO Fraud)", c: "CYBER", d: "Business Email Compromise — podszywanie się pod przełożonego w celu wymuszenia pilnego przelewu lub wycieku danych." },
-  { t: "MFA / 2FA", c: "CYBER", d: "Uwierzytelnianie wieloskładnikowe łączące hasło z dodatkowym potwierdzeniem (aplikacja, klucz sprzętowy FIDO2)." },
-  { t: "Ransomware", c: "CYBER", d: "Złośliwe oprogramowanie szyfrujące dane organizacji i wymuszające okup (naruszenie dostępności danych)." },
-  { t: "Backup 3-2-1", c: "CYBER", d: "Standard kopii zapasowych: 3 kopie danych, na 2 różnych nośnikach, w tym minimum 1 kopia poza lokalizacją (offsite/offline)." },
-  { t: "VPN (Virtual Private Network)", c: "CYBER", d: "Szyfrowany tunel sieciowy chroniący transmisję danych podczas pracy zdalnej i korzystania z sieci publicznych." },
-  { t: "CERT Polska", c: "CYBER", d: "Krajowy zespół reagowania na incydenty komputerowe przyjmujący zgłoszenia m.in. przez incydent.cert.pl." },
+  // Sieci (4.6 – 4.7)
+  { t: "ARP Spoofing", c: "CYBER", d: "Atak w warstwie L2 polegający na rozsyłaniu fałszywych odpowiedzi ARP w celu przechwycenia ruchu (MITM). Obrona: Dynamic ARP Inspection (DAI)." },
+  { t: "VLAN Hopping", c: "CYBER", d: "Atak umożliwiający przeskok między izolowanymi sieciami VLAN (Switch Spoofing / Double Tagging)." },
+  { t: "DNSSEC", c: "CYBER", d: "Rozszerzenie DNS dodające podpisy kryptograficzne do rekordów — chroni przed zatruciem pamięci podręcznej (DNS Cache Poisoning)." },
+  { t: "BGP Hijacking", c: "CYBER", d: "Przejęcie lub przekierowanie globalnego ruchu internetowego przez ogłoszenie fałszywego prefiksu IP. Obrona: RPKI." },
+  { t: "WAF (Web Application Firewall)", c: "CYBER", d: "Zapora działająca w warstwie aplikacji (L7 HTTP/HTTPS), filtrująca ataki z OWASP Top 10 (SQLi, XSS, SSRF)." },
+  { t: "IDS / IPS", c: "CYBER", d: "Systemy wykrywania (IDS — pasywne alarmowanie) i zapobiegania (IPS — aktywne blokowanie) włamaniom w sieci." },
+  { t: "DMZ (Strefa zdemilitaryzowana)", c: "CYBER", d: "Odizolowany segment sieci dla usług dostępnych z Internetu (WWW, proxy, poczta), chroniący wewnętrzny LAN." },
+  { t: "Honeypot", c: "CYBER", d: "Celowo wystawiona pułapka symulująca podatną usługę lub serwer — wykrywa intruzów niemal bez fałszywych alarmów." },
+  { t: "RPKI (ROA)", c: "CYBER", d: "Kryptograficzna infrastruktura wiążąca prefiksy IP z numerami AS (ASN), pomagająca wykrywać i odrzucać fałszywe ogłoszenia BGP." },
+  { t: "DNS Tunneling", c: "CYBER", d: "Ukrywanie komunikacji C2 lub eksfiltracji danych w zapytaniach i odpowiedziach DNS (np. rekordy TXT), często wykrywane przez analizę entropii i Zeek." },
 
-  // Podstawy i architektura (4.1)
-  { t: "Zero Trust (ZTA)", c: "CYBER", d: "Model bezpieczeństwa 'Never trust, always verify' (NIST SP 800-207). Brak domyślnego zaufania wynikającego z sieci LAN/VPN; każde żądanie weryfikuje Policy Engine, PA i PEP." },
-  { t: "Defense in Depth", c: "CYBER", d: "Obrona w głąb — wiele niezależnych warstw zabezpieczeń (fizyczna, sieciowa, host, aplikacja, dane, człowiek), tak aby awaria jednej nie dała pełnego dostępu." },
-  { t: "Assume Breach", c: "CYBER", d: "Założenie projektowe, że atakujący już jest lub wkrótce będzie wewnątrz sieci — wymusza mikrosegmentację, monitoring i szybkie wykrywanie." },
-  { t: "STRIDE", c: "CYBER", d: "Metodyka modelowania zagrożeń Microsoftu: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege." },
-  { t: "DREAD", c: "CYBER", d: "Starszy model oceny ryzyka (Damage, Reproducibility, Exploitability, Affected users, Discoverability) w skali 1–10; dziś często zastępowany przez CVSS." },
-  { t: "AAA", c: "CYBER", d: "Trzy filary kontroli dostępu: Authentication (uwierzytelnianie), Authorization (autoryzacja) i Accounting (rozliczalność / logi audytowe)." },
-  { t: "Backup 3-2-1-1-0", c: "CYBER", d: "Rozszerzony standard kopii zapasowych: 3 kopie, 2 nośniki, 1 offsite, 1 kopia niezmienna/offline (immutable/air-gapped) i 0 błędów przy testach odtwarzania." },
-  { t: "Parkerian Hexad", c: "CYBER", d: "Rozszerzenie triady CIA o 3 cechy: Possession/Control (utrata nośnika), Authenticity (autentyczność źródła) i Utility (użyteczność danych)." },
+  // Poczta, VPN, Wi-Fi (4.8 – 4.9)
+  { t: "SPF / DKIM / DMARC", c: "CYBER", d: "Trzy standardy DNS chroniące pocztę przed spoofingiem: SPF (lista uprawnionych IP), DKIM (podpis kryptograficzny), DMARC (polityka odrzucania i raporty)." },
+  { t: "WireGuard", c: "CYBER", d: "Nowoczesny, szybki i lekki protokół VPN oparty na UDP, ChaCha20-Poly1305 i Curve25519." },
+  { t: "WPA3 / SAE", c: "CYBER", d: "Najnowszy standard bezpieczeństwa Wi-Fi zastępujący podatny WPA2-PSK; odporny na słownikowe ataki offline." },
+  { t: "Evil Twin (Wi-Fi)", c: "CYBER", d: "Fałszywy punkt dostępowy podszywający się pod legalną sieć Wi-Fi w celu przechwycenia ruchu lub wyłudzenia haseł." },
+  { t: "802.1X / NAC", c: "CYBER", d: "Kontrola dostępu do sieci (portowej/Wi-Fi) oparta na tożsamości (RADIUS) oraz ocenie stanu urządzenia (posture) przed nadaniem dostępu." },
 
-  // Kryptografia (4.2)
-  { t: "AEAD", c: "CYBER", d: "Authenticated Encryption with Associated Data (np. AES-256-GCM, ChaCha20-Poly1305) — szyfrowanie gwarantujące jednocześnie poufność i integralność." },
-  { t: "Argon2id", c: "CYBER", d: "Zalecany algorytm hashowania haseł (memory-hard, zwycięzca PHC). Wymaga dużej ilości RAM, co utrudnia łamanie haseł na GPU i ASIC." },
-  { t: "Salt i Pepper", c: "CYBER", d: "Salt (sól) to unikalny losowy ciąg przy każdym hashu w bazie (blokuje rainbow tables). Pepper (pieprz) to globalny sekret trzymany poza bazą (np. w HSM/KMS)." },
-  { t: "ECB Penguin", c: "CYBER", d: "Klasyczny przykład błędu kryptograficznego: tryb AES-ECB szyfruje identyczne bloki tak samo, przez co na zaszyfrowanym obrazie wciąż widać kontury." },
-  { t: "Padding Oracle Attack", c: "CYBER", d: "Atak na AES-CBC wykorzystujący różnice w komunikatach błędów dopełnienia (paddingu), pozwalający odszyfrować dane bajt po bajcie bez klucza." },
-  { t: "Timing Attack", c: "CYBER", d: "Atak kanałem bocznym mierzący czas porównywania sekretów (np. zwykłe '=='). Obrona: porównywanie w stałym czasie (constant-time)." },
-  { t: "Nonce / IV Reuse", c: "CYBER", d: "Ponowne użycie tego samego wektora inicjującego (nonce) w AES-GCM lub ChaCha20 — pozwala odzyskać tekst jawny operacją XOR i podrobić tag." },
-
-  // PKI i TLS (4.3)
-  { t: "PKI (Public Key Infrastructure)", c: "CYBER", d: "Infrastruktura klucza publicznego obejmująca urzędy certyfikacji (CA), certyfikaty X.509 i mechanizmy ich unieważniania." },
-  { t: "SAN (Subject Alternative Name)", c: "CYBER", d: "Pole w certyfikacie X.509 wskazujące dopuszczalne domeny i adresy IP — dziś przeglądarki sprawdzają SAN zamiast przestarzałego CN." },
-  { t: "OCSP Stapling", c: "CYBER", d: "Mechanizm, w którym serwer sam dołącza podpisany przez CA dowód ważności swojego certyfikatu — przyspiesza TLS i chroni prywatność użytkownika." },
-  { t: "Certificate Transparency (CT)", c: "CYBER", d: "Publiczne logi wszystkich wystawionych certyfikatów SSL/TLS (RFC 6962). Pozwalają wykryć fałszywe certyfikaty i są cennym źródłem OSINT (np. crt.sh)." },
-  { t: "PFS (Perfect Forward Secrecy)", c: "CYBER", d: "Właściwość TLS (np. ECDHE w TLS 1.3) gwarantująca, że wyciek klucza prywatnego serwera w przyszłości nie pozwoli odszyfrować historycznego ruchu." },
-  { t: "HSTS", c: "CYBER", d: "Nagłówek HTTP (Strict-Transport-Security) wymuszający na przeglądarce łączenie się wyłącznie przez HTTPS i blokujący ataki downgrade." },
-  { t: "CAA (DNS Record)", c: "CYBER", d: "Wpis DNS pozwalający właścicielowi domeny określić, które urzędy certyfikacji (CA) mają prawo wystawiać dla niej certyfikaty SSL/TLS." },
-  { t: "Heartbleed", c: "CYBER", d: "Krytyczna luka w OpenSSL (2014) pozwalająca odczytywać losowe 64 KB pamięci RAM serwera, w tym klucze prywatne i hasła użytkowników." },
-
-  // Uwierzytelnianie i autoryzacja (4.4)
-  { t: "Kerberos", c: "CYBER", d: "Protokół uwierzytelniania w Active Directory oparty na biletach (TGT, ST) i centrum KDC. Wymaga synchronizacji czasu (max 5 min)." },
-  { t: "OAuth 2.0 i PKCE", c: "CYBER", d: "Protokół autoryzacji (delegowania dostępu do API). Dla aplikacji mobilnych i SPA obowiązkowy jest flow Authorization Code + PKCE." },
-  { t: "OIDC (OpenID Connect)", c: "CYBER", d: "Warstwa uwierzytelniania (SSO) zbudowana na OAuth 2.0, wydająca podpisany ID Token w formacie JWT." },
-  { t: "SAML 2.0", c: "CYBER", d: "Korporacyjny standard SSO oparty na komunikatach XML (Assertion), podatny na XML Signature Wrapping przy błędnej walidacji." },
-  { t: "Passkeys (FIDO2 / WebAuthn)", c: "CYBER", d: "Logowanie bezhasłowe oparte na kryptografii asymetrycznej — odporne na phishing dzięki związaniu klucza z dokładną domeną (origin)." },
-  { t: "MFA Fatigue (Push Bombing)", c: "CYBER", d: "Atak polegający na zasypywaniu ofiary powiadomieniami push 2FA. Obrona: Number Matching (wpisanie liczby z ekranu logowania)." },
-  { t: "Session Fixation", c: "CYBER", d: "Błąd bezpieczeństwa polegający na niezmienianiu identyfikatora sesji po zalogowaniu — pozwala przejąć sesję ofiary." },
-
-  // Systemy operacyjne (4.5)
-  { t: "SUID / SGID", c: "CYBER", d: "Bity uprawnień w Linuxie pozwalające uruchomić plik z uprawnieniami właściciela (np. roota). Błędnie ustawiony SUID prowadzi do eskalacji uprawnień (GTFOBins)." },
-  { t: "Linux Capabilities", c: "CYBER", d: "Mechanizm jądra Linuxa dzielący uprawnienia roota na mniejsze części (np. CAP_NET_BIND_SERVICE, niebezpieczny CAP_SETUID)." },
-  { t: "SELinux / AppArmor", c: "CYBER", d: "Systemy obowiązkowej kontroli dostępu (MAC) w Linuxie, które ograniczają nawet skompromitowany proces roota do ścisłego profilu." },
-  { t: "LSASS i DPAPI", c: "CYBER", d: "Kluczowe mechanizmy Windows: lsass.exe przechowuje poświadczenia w pamięci (cel Mimikatz; obrona: Credential Guard), a DPAPI chroni sekrety użytkownika." }
+  // Active Directory (4.10)
+  { t: "BloodHound", c: "CYBER", d: "Narzędzie grafowe do analizy relacji i ścieżek eskalacji uprawnień w środowisku Active Directory." },
+  { t: "Kerberoasting", c: "CYBER", d: "Atak na Active Directory polegający na pobraniu biletu TGS dla konta usługowego (SPN) i łamaniu hasha hasła offline." },
+  { t: "AS-REP Roasting", c: "CYBER", d: "Atak na konta AD z wyłączoną pre-autentykacją Kerberos (DONT_REQ_PREAUTH), pozwalający łamać hashe offline." },
+  { t: "Pass-the-Hash (PtH)", c: "CYBER", d: "Technika uwierzytelniania w NTLM przy użyciu samego hasha NT hasła, bez potrzeby jego łamania." },
+  { t: "Golden Ticket", c: "CYBER", d: "Sfałszowany bilet Kerberos TGT podpisany wykradzionym hashem konta krbtgt — daje pełną kontrolę nad całą domeną AD." },
+  { t: "AD CS (ESC1–ESC8)", c: "CYBER", d: "Klasa podatności w usługach certyfikatów Active Directory, gdzie błędne szablony lub konfiguracje pozwalają na eskalację uprawnień do domeny." }
 );
