@@ -1,6 +1,6 @@
 // =========================================================================
 // SafeHub — Cyberbezpieczeństwo (Poziom Akademicki / Praktyczny)
-// Blok A: Fundamenty, Architektura i Kryptografia (4.1 – 4.5 — ROZBUDOWANE)
+// Blok A: Fundamenty, Architektura i Kryptografia (4.1 – 4.5)
 // =========================================================================
 window.SAFEHUB_DATA = window.SAFEHUB_DATA || {};
 window.SAFEHUB_DATA.extra = window.SAFEHUB_DATA.extra || {};
@@ -181,8 +181,9 @@ window.SAFEHUB_DATA.quizzes.push({
   ]
 });
 
-// Dopisanie 8 haseł do Encyklopedii Pojęć
+// Dopisanie wszystkich 42 haseł do Encyklopedii Pojęć (jednym poprawnym push)
 window.SAFEHUB_DATA.encyklopedia.push(
+  // Ogólne
   { t: "Phishing / Smishing / Vishing", c: "CYBER", d: "Ataki socjotechniczne wyłudzające dane lub pieniądze przez e-mail (phishing), SMS (smishing) albo rozmowę telefoniczną (vishing)." },
   { t: "Quishing", c: "CYBER", d: "Odmiana phishingu wykorzystująca fałszywe kody QR (np. naklejone na parkomacie lub wklejone do wiadomości)." },
   { t: "BEC (CEO Fraud)", c: "CYBER", d: "Business Email Compromise — podszywanie się pod przełożonego w celu wymuszenia pilnego przelewu lub wycieku danych." },
@@ -194,3 +195,45 @@ window.SAFEHUB_DATA.encyklopedia.push(
 
   // Podstawy i architektura (4.1)
   { t: "Zero Trust (ZTA)", c: "CYBER", d: "Model bezpieczeństwa 'Never trust, always verify' (NIST SP 800-207). Brak domyślnego zaufania wynikającego z sieci LAN/VPN; każde żądanie weryfikuje Policy Engine, PA i PEP." },
+  { t: "Defense in Depth", c: "CYBER", d: "Obrona w głąb — wiele niezależnych warstw zabezpieczeń (fizyczna, sieciowa, host, aplikacja, dane, człowiek), tak aby awaria jednej nie dała pełnego dostępu." },
+  { t: "Assume Breach", c: "CYBER", d: "Założenie projektowe, że atakujący już jest lub wkrótce będzie wewnątrz sieci — wymusza mikrosegmentację, monitoring i szybkie wykrywanie." },
+  { t: "STRIDE", c: "CYBER", d: "Metodyka modelowania zagrożeń Microsoftu: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege." },
+  { t: "DREAD", c: "CYBER", d: "Starszy model oceny ryzyka (Damage, Reproducibility, Exploitability, Affected users, Discoverability) w skali 1–10; dziś często zastępowany przez CVSS." },
+  { t: "AAA", c: "CYBER", d: "Trzy filary kontroli dostępu: Authentication (uwierzytelnianie), Authorization (autoryzacja) i Accounting (rozliczalność / logi audytowe)." },
+  { t: "Backup 3-2-1-1-0", c: "CYBER", d: "Rozszerzony standard kopii zapasowych: 3 kopie, 2 nośniki, 1 offsite, 1 kopia niezmienna/offline (immutable/air-gapped) i 0 błędów przy testach odtwarzania." },
+  { t: "Parkerian Hexad", c: "CYBER", d: "Rozszerzenie triady CIA o 3 cechy: Possession/Control (utrata nośnika), Authenticity (autentyczność źródła) i Utility (użyteczność danych)." },
+
+  // Kryptografia (4.2)
+  { t: "AEAD", c: "CYBER", d: "Authenticated Encryption with Associated Data (np. AES-256-GCM, ChaCha20-Poly1305) — szyfrowanie gwarantujące jednocześnie poufność i integralność." },
+  { t: "Argon2id", c: "CYBER", d: "Zalecany algorytm hashowania haseł (memory-hard, zwycięzca PHC). Wymaga dużej ilości RAM, co utrudnia łamanie haseł na GPU i ASIC." },
+  { t: "Salt i Pepper", c: "CYBER", d: "Salt (sól) to unikalny losowy ciąg przy każdym hashu w bazie (blokuje rainbow tables). Pepper (pieprz) to globalny sekret trzymany poza bazą (np. w HSM/KMS)." },
+  { t: "ECB Penguin", c: "CYBER", d: "Klasyczny przykład błędu kryptograficznego: tryb AES-ECB szyfruje identyczne bloki tak samo, przez co na zaszyfrowanym obrazie wciąż widać kontury." },
+  { t: "Padding Oracle Attack", c: "CYBER", d: "Atak na AES-CBC wykorzystujący różnice w komunikatach błędów dopełnienia (paddingu), pozwalający odszyfrować dane bajt po bajcie bez klucza." },
+  { t: "Timing Attack", c: "CYBER", d: "Atak kanałem bocznym mierzący czas porównywania sekretów (np. zwykłe '=='). Obrona: porównywanie w stałym czasie (constant-time)." },
+  { t: "Nonce / IV Reuse", c: "CYBER", d: "Ponowne użycie tego samego wektora inicjującego (nonce) w AES-GCM lub ChaCha20 — pozwala odzyskać tekst jawny operacją XOR i podrobić tag." },
+
+  // PKI i TLS (4.3)
+  { t: "PKI (Public Key Infrastructure)", c: "CYBER", d: "Infrastruktura klucza publicznego obejmująca urzędy certyfikacji (CA), certyfikaty X.509 i mechanizmy ich unieważniania." },
+  { t: "SAN (Subject Alternative Name)", c: "CYBER", d: "Pole w certyfikacie X.509 wskazujące dopuszczalne domeny i adresy IP — dziś przeglądarki sprawdzają SAN zamiast przestarzałego CN." },
+  { t: "OCSP Stapling", c: "CYBER", d: "Mechanizm, w którym serwer sam dołącza podpisany przez CA dowód ważności swojego certyfikatu — przyspiesza TLS i chroni prywatność użytkownika." },
+  { t: "Certificate Transparency (CT)", c: "CYBER", d: "Publiczne logi wszystkich wystawionych certyfikatów SSL/TLS (RFC 6962). Pozwalają wykryć fałszywe certyfikaty i są cennym źródłem OSINT (np. crt.sh)." },
+  { t: "PFS (Perfect Forward Secrecy)", c: "CYBER", d: "Właściwość TLS (np. ECDHE w TLS 1.3) gwarantująca, że wyciek klucza prywatnego serwera w przyszłości nie pozwoli odszyfrować historycznego ruchu." },
+  { t: "HSTS", c: "CYBER", d: "Nagłówek HTTP (Strict-Transport-Security) wymuszający na przeglądarce łączenie się wyłącznie przez HTTPS i blokujący ataki downgrade." },
+  { t: "CAA (DNS Record)", c: "CYBER", d: "Wpis DNS pozwalający właścicielowi domeny określić, które urzędy certyfikacji (CA) mają prawo wystawiać dla niej certyfikaty SSL/TLS." },
+  { t: "Heartbleed", c: "CYBER", d: "Krytyczna luka w OpenSSL (2014) pozwalająca odczytywać losowe 64 KB pamięci RAM serwera, w tym klucze prywatne i hasła użytkowników." },
+
+  // Uwierzytelnianie i autoryzacja (4.4)
+  { t: "Kerberos", c: "CYBER", d: "Protokół uwierzytelniania w Active Directory oparty na biletach (TGT, ST) i centrum KDC. Wymaga synchronizacji czasu (max 5 min)." },
+  { t: "OAuth 2.0 i PKCE", c: "CYBER", d: "Protokół autoryzacji (delegowania dostępu do API). Dla aplikacji mobilnych i SPA obowiązkowy jest flow Authorization Code + PKCE." },
+  { t: "OIDC (OpenID Connect)", c: "CYBER", d: "Warstwa uwierzytelniania (SSO) zbudowana na OAuth 2.0, wydająca podpisany ID Token w formacie JWT." },
+  { t: "SAML 2.0", c: "CYBER", d: "Korporacyjny standard SSO oparty na komunikatach XML (Assertion), podatny na XML Signature Wrapping przy błędnej walidacji." },
+  { t: "Passkeys (FIDO2 / WebAuthn)", c: "CYBER", d: "Logowanie bezhasłowe oparte na kryptografii asymetrycznej — odporne na phishing dzięki związaniu klucza z dokładną domeną (origin)." },
+  { t: "MFA Fatigue (Push Bombing)", c: "CYBER", d: "Atak polegający na zasypywaniu ofiary powiadomieniami push 2FA. Obrona: Number Matching (wpisanie liczby z ekranu logowania)." },
+  { t: "Session Fixation", c: "CYBER", d: "Błąd bezpieczeństwa polegający na niezmienianiu identyfikatora sesji po zalogowaniu — pozwala przejąć sesję ofiary." },
+
+  // Systemy operacyjne (4.5)
+  { t: "SUID / SGID", c: "CYBER", d: "Bity uprawnień w Linuxie pozwalające uruchomić plik z uprawnieniami właściciela (np. roota). Błędnie ustawiony SUID prowadzi do eskalacji uprawnień (GTFOBins)." },
+  { t: "Linux Capabilities", c: "CYBER", d: "Mechanizm jądra Linuxa dzielący uprawnienia roota na mniejsze części (np. CAP_NET_BIND_SERVICE, niebezpieczny CAP_SETUID)." },
+  { t: "SELinux / AppArmor", c: "CYBER", d: "Systemy obowiązkowej kontroli dostępu (MAC) w Linuxie, które ograniczają nawet skompromitowany proces roota do ścisłego profilu." },
+  { t: "LSASS i DPAPI", c: "CYBER", d: "Kluczowe mechanizmy Windows: lsass.exe przechowuje poświadczenia w pamięci (cel Mimikatz; obrona: Credential Guard), a DPAPI chroni sekrety użytkownika." }
+);
