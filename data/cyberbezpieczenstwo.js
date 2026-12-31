@@ -637,12 +637,12 @@ Object.assign(window.SAFEHUB_DATA.extra, {
       <p>Próbki często sprawdzają artefakty VM/debuggera (<em>CPUID</em>, <code>IsDebuggerPresent</code>, opóźnienia czasowe). Analizę prowadzi się na odizolowanych maszynach (brak dostępu do sieci produkcyjnej, snapshoty, kontrolowany <em>sinkhole</em> DNS) z pełną świadomością prawną i etyczną.</p>
     `
   },
-  cyber_26: {
+cyber_26: {
     navLabel: "4.26 Incident Response (PICERL)",
     eyebrow: "Część 4 • Blok E • Moduł 4.26",
     title: "Reagowanie na incydenty (PICERL): triaż, izolacja, eradykacja i lessons learned",
-    nextView: "quiz_cyber",
-    nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
+    nextView: "cyber_27",
+    nextLabel: "Dalej: 4.27 Bezpieczeństwo AI/LLM →",
     html: `
       <ol class="clean">
         <li><strong>Preparation:</strong> playbooki, kontakty (CSIRT/IOD/prawnicy), obrazy referencyjne, kopie offline.</li>
@@ -654,8 +654,99 @@ Object.assign(window.SAFEHUB_DATA.extra, {
       </ol>
       <div class="info-box warn"><strong>Współpraca z RODO (art. 33–34):</strong> równolegle do działań technicznych zespół IR musi przekazać IOD fakty potrzebne do oceny ryzyka i ewentualnego zgłoszenia naruszenia w ciągu <strong>72 godzin</strong>.</div>
     `
+  },
+  cyber_27: {
+    navLabel: "4.27 Bezpieczeństwo AI/LLM",
+    eyebrow: "Część 4 • Blok F • Moduł 4.27",
+    title: "Bezpieczeństwo AI/LLM: Prompt Injection, Data Poisoning i RAG",
+    nextView: "cyber_28",
+    nextLabel: "Dalej: 4.28 Kryptografia postkwantowa (PQC) →",
+    html: `
+      <p class="muted">Systemy oparte na dużych modelach językowych (LLM) nie oddzielają w pełni instrukcji systemowych od danych wejściowych, co tworzy nowe klasy podatności.</p>
+      <ul class="clean">
+        <li><strong>Prompt Injection (bezpośrednie i pośrednie):</strong> ukryte polecenia w treści dokumentu, e-maila lub strony WWW mogą zmienić zachowanie asystenta lub wywołać niepożądane akcje narzędzi.</li>
+        <li><strong>Data Poisoning i wycieki kontekstu:</strong> zatruwanie zbiorów treningowych lub RAG, brak filtrów uprawnień przy pobieraniu dokumentów oraz nadmierny dostęp agentów do API.</li>
+        <li><strong>Mitigacje:</strong> zasada najmniejszych uprawnień dla narzędzi, separacja uprawnień w RAG, walidacja wyjść oraz ludzki nadzór przy operacjach krytycznych.</li>
+      </ul>
+    `
+  },
+  cyber_28: {
+    navLabel: "4.28 Kryptografia postkwantowa (PQC)",
+    eyebrow: "Część 4 • Blok F • Moduł 4.28",
+    title: "Kryptografia postkwantowa (PQC) i migracja algorytmiczna",
+    nextView: "cyber_29",
+    nextLabel: "Dalej: 4.29 Bezpieczeństwo OT/ICS i IoT →",
+    html: `
+      <p class="muted">Rozwój obliczeń kwantowych wymusza planowanie wymiany części algorytmów klucza publicznego z wyprzedzeniem.</p>
+      <ul class="clean">
+        <li><strong>HNDL (Harvest Now, Decrypt Later):</strong> przechwytywanie dziś zaszyfrowanego ruchu w oczekiwaniu na przyszłe możliwości dekodowania.</li>
+        <li><strong>Kierunek migracji:</strong> inwentaryzacja kryptografii (<em>crypto-agility</em>), hybrydowe uzgadnianie kluczy oraz wdrażanie standaryzowanych schematów PQC (enkapsulacja kluczy i podpisy).</li>
+      </ul>
+    `
+  },
+  cyber_29: {
+    navLabel: "4.29 OT/ICS, SCADA i IoT",
+    eyebrow: "Część 4 • Blok F • Moduł 4.29",
+    title: "Bezpieczeństwo OT/ICS, SCADA i IoT: ciągłość fizyczna i segmentacja",
+    nextView: "cyber_30",
+    nextLabel: "Dalej: 4.30 Bug Bounty i disclosure →",
+    html: `
+      <p class="muted">W środowiskach przemysłowych priorytetem jest bezpieczeństwo fizyczne i dostępność (<em>safety</em>), a cykle życia urządzeń sięgają kilkunastu–kilkudziesięciu lat.</p>
+      <ul class="clean">
+        <li><strong>Segmentacja (model Purdue):</strong> oddzielenie stref IT i OT przez strefy DMZ, kontrola zdalnego dostępu (PAM/MFA) oraz pasywny monitoring ruchu.</li>
+        <li><strong>Zarządzanie zmianą:</strong> testy łatek w środowiskach zbliżonych do produkcyjnych i kompensujące środki ochrony tam, gdzie aktualizacja jest utrudniona.</li>
+      </ul>
+    `
+  },
+  cyber_30: {
+    navLabel: "4.30 Bug Bounty i disclosure",
+    eyebrow: "Część 4 • Blok F • Moduł 4.30",
+    title: "Bug Bounty, Coordinated Vulnerability Disclosure i security.txt",
+    nextView: "cyber_31",
+    nextLabel: "Dalej: 4.31 Prawo i ramy: NIS2, KSC, ISO →",
+    html: `
+      <ul class="clean">
+        <li><strong>Zakres i zasady:</strong> działanie wyłącznie w granicach programu (<em>scope</em>), bez ekfiltracji danych lub zakłócania usług.</li>
+        <li><strong>Koordynowane ujawnianie:</strong> bezpieczny kanał kontaktu (np. <code>security.txt</code>), czas na usunięcie podatności i opis techniczny umożliwiający reprodukcję.</li>
+      </ul>
+    `
+  },
+  cyber_31: {
+    navLabel: "4.31 Prawo i ramy: NIS2, KSC, ISO",
+    eyebrow: "Część 4 • Blok F • Moduł 4.31",
+    title: "Zarządzanie zgodnością: NIS2, KSC, DORA, ISO/IEC 27001 i CIS Controls",
+    nextView: "cyber_32",
+    nextLabel: "Dalej: 4.32 Ścieżki kariery i laboratoria →",
+    html: `
+      <ul class="clean">
+        <li><strong>Ład i ryzyko:</strong> odpowiedzialność kierownictwa, zarządzanie łańcuchem dostaw, zgłaszanie incydentów oraz testy odporności.</li>
+        <li><strong>Ramy techniczne:</strong> priorytetyzacja kontroli (inwentaryzacja aktywów, MFA, kopie zapasowe, podatności) i spójność z wymogami RODO.</li>
+      </ul>
+    `
+  },
+  cyber_32: {
+    navLabel: "4.32 Kariera i laboratoria",
+    eyebrow: "Część 4 • Blok F • Moduł 4.32",
+    title: "Ścieżki kariery w cyberbezpieczeństwie, laboratoria i dokumentacja",
+    nextView: "quiz_cyber",
+    nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
+    html: `
+      <ul class="clean">
+        <li><strong>Role:</strong> Blue Team/SOC, DFIR, AppSec/DevSecOps, Red Team/Pentesting, Cloud Security oraz GRC/Compliance.</li>
+        <li><strong>Praktyka:</strong> własne laboratoria, nawyk pisania zwięzłych raportów z rekomendacjami oraz znajomość podstaw systemów i sieci.</li>
+      </ul>
+    `
   }
 });
+// ... existing code ...
+window.SAFEHUB_DATA.encyklopedia.push(
+  // ... existing code ...
+  // Blok F (4.27–4.32)
+  { t: "Prompt Injection", c: "CYBER", d: "Próba nadpisania instrukcji modelu AI przez złośliwe dane wejściowe (bezpośrednie lub ukryte w treści zewnętrznej)." },
+  { t: "HNDL", c: "CYBER", d: "Harvest Now, Decrypt Later — gromadzenie zaszyfrowanych danych z myślą o ich przyszłym odszyfrowaniu." },
+  { t: "Purdue Model", c: "CYBER", d: "Hierarchiczny model segmentacji sieci przemysłowych (OT) i korporacyjnych (IT) ułatwiający izolację stref." },
+  { t: "CVD", c: "CYBER", d: "Coordinated Vulnerability Disclosure — proces bezpiecznego zgłaszania, weryfikacji i usuwania podatności." }
+);
 
 // Dopisanie nowych haseł z Bloków D i E (4.16–4.26) do Encyklopedii Pojęć
 window.SAFEHUB_DATA.encyklopedia.push(
