@@ -885,6 +885,15 @@ window.SAFEHUB_DATA.encyklopedia.push(
   { t: "Golden Ticket", c: "CYBER", d: "Sfałszowany bilet Kerberos TGT podpisany wykradzionym hashem konta krbtgt — daje pełną kontrolę nad całą domeną AD." },
   { t: "AD CS (ESC1–ESC8)", c: "CYBER", d: "Klasa podatności w usługach certyfikatów Active Directory, gdzie błędne szablony lub konfiguracje pozwalają na eskalację uprawnień do domeny." },
 
+window.SAFEHUB_DATA.encyklopedia.push(
+  { t: "Indirect Prompt Injection", c: "CYBER", d: "Wstrzyknięcie złośliwych instrukcji do kontekstu LLM poprzez zewnętrzne dane (np. e-mail, załącznik, strona WWW lub dokument RAG)." },
+  { t: "Excessive Agency", c: "CYBER", d: "Klasa ryzyk agentów AI wynikająca z nadania zbyt szerokich uprawnień lub narzędzi bez odpowiednich ograniczeń i zatwierdzeń." },
+  { t: "Crypto-Agility", c: "CYBER", d: "Zdolność systemu do szybkiej wymiany algorytmów, kluczy i protokołów kryptograficznych (np. przy migracji do PQC)." },
+  { t: "Security.txt (RFC 9116)", c: "CYBER", d: "Standardowy plik kontaktowy dla badaczy bezpieczeństwa opisujący kanały zgłoszeń, politykę CVD i datę ważności." },
+  { t: "DORA", c: "CYBER", d: "Unijne rozporządzenie o operacyjnej odporności cyfrowej sektora finansowego (zarządzanie ryzykiem ICT, testy, incydenty, dostawcy)." },
+  { t: "CIS Controls", c: "CYBER", d: "Priorytetyzowany katalog praktycznych kontroli technicznych i organizacyjnych wspierający higienę cyberbezpieczeństwa." }
+);
+  
   // AppSec, API, Chmura, Kontenery i Supply Chain (4.11–4.15)
   { t: "SSRF (Server-Side Request Forgery)", c: "CYBER", d: "Podatność pozwalająca zmusić serwer do wysłania żądania do zasobów wewnętrznych lub usług metadanych (np. 169.254.169.254)." },
   { t: "IDOR / BOLA", c: "CYBER", d: "Brak autoryzacji na poziomie obiektu (Broken Object Level Authorization) — dostęp do cudzych zasobów po zmianie identyfikatora." },
