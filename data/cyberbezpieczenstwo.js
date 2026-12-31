@@ -427,8 +427,8 @@ Object.assign(window.SAFEHUB_DATA.extra, {
     navLabel: "4.15 Supply Chain Attacks",
     eyebrow: "Część 4 • Blok C • Moduł 4.15",
     title: "Ataki na łańcuch dostaw: Dependency Confusion, Typosquatting i zatruwanie paczek",
-    nextView: "quiz_cyber",
-    nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
+    nextView: "cyber_16",
+    nextLabel: "Dalej: 4.16 Socjotechnika zaawansowana i AI deepfake →",
     html: `
       <p class="muted">Współczesne oprogramowanie w 80–90% składa się z bibliotek zewnętrznych i narzędzi CI/CD. Kompromitacja jednego pakietu lub buildera pozwala atakującemu wejść do setek organizacji naraz.</p>
       <ul class="clean">
@@ -439,8 +439,247 @@ Object.assign(window.SAFEHUB_DATA.extra, {
       </ul>
       <div class="info-box teal"><strong>Obrona łańcucha dostaw:</strong> prywatne registry z <em>scoped packages</em> i blokadą namespace’ów, <em>lockfiles</em> z weryfikacją skrótów, izolowane/efemeryczne runnery CI, <strong>SLSA</strong> (poziomy integralności budowania) oraz <strong>SBOM</strong>.</div>
     `
+  },
+  cyber_16: {
+    navLabel: "4.16 Socjotechnika i AI deepfake",
+    eyebrow: "Część 4 • Blok D • Moduł 4.16",
+    title: "Socjotechnika zaawansowana: BEC, quishing, vishing, AI deepfake i pretexting",
+    nextView: "cyber_17",
+    nextLabel: "Dalej: 4.17 Malware od środka i fileless →",
+    html: `
+      <p class="muted">Współczesna socjotechnika łączy psychologię (autorytet, pilność, strach, wzajemność) z automatyzacją i generatywnym AI. Tradycyjne „błędy ortograficzne w mailu” przestały być wiarygodnym wskaźnikiem.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Wektor</th><th>Mechanizm działania</th><th>Obrona organizacyjna</th></tr></thead>
+          <tbody>
+            <tr><td><strong>BEC / CEO Fraud</strong></td><td>Podszywanie się pod zarząd/księgowość lub przejęcie skrzynki dostawcy w celu podmiany IBAN.</td><td>Out-of-band verification (telefon na znany numer), <em>dual approval</em> przy zmianie konta.</td></tr>
+            <tr><td><strong>Quishing</strong></td><td>Podmiana kodów QR (na parkomatach, fakturach, w mailach) kierująca do AiTM proxy.</td><td>FIDO2/Passkeys (odporne na proxy), bezpieczne podglądy URL, edukacja.</td></tr>
+            <tr><td><strong>Vishing &amp; Voice Cloning</strong></td><td>Klonowanie głosu prezesa/członka rodziny z krótkiej próbki audio + rozmowa na żywo.</td><td>Hasła/słowa kodowe w rodzinie i firmie, weryfikacja w innym kanale.</td></tr>
+            <tr><td><strong>AI Deepfake (Wideokonferencje)</strong></td><td>Fałszywy CFO lub rekruter podczas spotkania online (np. kradzież dostępu/przelewy).</td><td>Wyzwania w czasie rzeczywistym, weryfikacja tożsamości poza spotkaniem.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Pretexting i Ad-hoc AiTM (Adversary-in-the-Middle)</h2>
+      <ul class="clean">
+        <li><strong>Pretexting:</strong> budowanie rozbudowanej legendy (np. audytor, serwisant, rekruter) i stopniowe zbieranie detali w kilku kontaktach (<em>spear-phishing</em>).</li>
+        <li><strong>AiTM (np. Evilginx):</strong> reverse proxy pośredniczące między ofiarą a prawdziwym IdP — przechwytuje nie tylko hasło, ale też <strong>session cookie / MFA token</strong>. Dlatego SMS i zwykłe kody TOTP są znacznie słabsze niż <strong>WebAuthn/FIDO2</strong>.</li>
+      </ul>
+    `
+  },
+  cyber_17: {
+    navLabel: "4.17 Malware i fileless",
+    eyebrow: "Część 4 • Blok D • Moduł 4.17",
+    title: "Malware od środka: droppery, RAT, rootkity, bootkity, ransomware i fileless",
+    nextView: "cyber_18",
+    nextLabel: "Dalej: 4.18 LOLBins (Living off the Land) →",
+    html: `
+      <h2>1. Anatomia i klasyfikacja złośliwego oprogramowania</h2>
+      <ul class="clean">
+        <li><strong>Loader / Dropper:</strong> minimalny binarek lub skrypt omijający detekcję, którego celem jest pobranie, rozpakowanie i wstrzyknięcie właściwego ładunku do pamięci.</li>
+        <li><strong>RAT (Remote Access Trojan):</strong> zdalny dostęp, keylogging, zrzuty ekranu, proxying ruchu sieciowego.</li>
+        <li><strong>Infostealer:</strong> kradzież tokenów sesji z przeglądarek, haseł DPAPI, portfeli kryptowalut i plików konfiguracyjnych (częsty punkt wyjścia do <em>Access Brokerów</em>).</li>
+        <li><strong>Rootkity i Bootkity:</strong> ukrywanie obecności w jądrze OS (DKOM, hooking) lub jeszcze przed startem systemu (EFI/MBR — stąd znaczenie <strong>Secure Boot</strong> i TPM).</li>
+        <li><strong>Ransomware (Double/Triple Extortion):</strong> szyfrowanie + eksfiltracja danych + presja na klientów/partnerów. Kluczowa faza to <em>Volume Shadow Copy</em> deletion i lateral movement.</li>
+      </ul>
+      <h2>2. Techniki Fileless i In-Memory Execution</h2>
+      <p>Zamiast zapisywać plik <code>.exe</code> na dysku, ładunek bywa trzymany w rejestrze, WMI, ADS (<em>Alternate Data Streams</em>) lub wykonywany bezpośrednio w pamięci przez <em>Process Hollowing</em>, <em>Reflective DLL Injection</em> czy <em>APC Injection</em>. Obrona: <strong>AMSI</strong>, <strong>ETW</strong>, EDR z behawioralnym blokowaniem wstrzyknięć i kontrola aplikacji (WDAC / AppLocker).</p>
+    `
+  },
+  cyber_18: {
+    navLabel: "4.18 LOLBins (Living off the Land)",
+    eyebrow: "Część 4 • Blok D • Moduł 4.18",
+    title: "LOLBins (Living off the Land): legalne narzędzia w rękach atakującego",
+    nextView: "cyber_19",
+    nextLabel: "Dalej: 4.19 Ataki sprzętowe i side-channel →",
+    html: `
+      <p class="muted"><strong>Living off the Land (LotL)</strong> polega na używaniu podpisanych, legalnych narzędzi wbudowanych w system operacyjny (Windows: <em>LOLBins/GTFOBins</em> w Linuxie), aby ominąć tradycyjne antywirusy oparte na sygnaturach plików.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Binarny / Narzędzie</th><th>Legalne zastosowanie</th><th>Nadużycie w atakach</th></tr></thead>
+          <tbody>
+            <tr><td><code>PowerShell</code> / <code>mshta.exe</code></td><td>Administracja, automatyzacja, HTA</td><td>Pobieranie i uruchamianie skryptów w pamięci (<em>EncodedCommand</em>, AMSI bypass).</td></tr>
+            <tr><td><code>certutil.exe</code></td><td>Zarządzanie certyfikatami</td><td>Historycznie pobieranie plików (<code>-urlcache -split -f</code>) lub dekodowanie Base64.</td></tr>
+            <tr><td><code>rundll32.exe</code> / <code>regsvr32.exe</code></td><td>Uruchamianie DLL / COM</td><td>Proxy execution złośliwych bibliotek lub skryptów SCT (<em>Squiblydoo</em>).</td></tr>
+            <tr><td><code>wmic.exe</code> / <code>msbuild.exe</code></td><td>Zarządzanie WMI / kompilacja</td><td>Zdalne wykonywanie poleceń, trwałość (event subscriptions), wykonanie kodu z XML.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info-box teal"><strong>Obrona przed LotL:</strong> nie wystarczy „zablokować PowerShella” (zawsze zostaje alternatywa). Kluczowe są: <strong>Script Block Logging (Event ID 4104)</strong>, <strong>ASR rules</strong> (<em>Attack Surface Reduction</em>), WDAC/AppLocker oraz korelacja rodzic–dziecko (np. <code>WINWORD.EXE</code> → <code>powershell.exe</code>).</div>
+    `
+  },
+  cyber_19: {
+    navLabel: "4.19 Ataki sprzętowe i side-channel",
+    eyebrow: "Część 4 • Blok D • Moduł 4.19",
+    title: "Mało znane ataki sprzętowe: Side-Channel, Rowhammer, Spectre, BadUSB i akustyka",
+    nextView: "cyber_20",
+    nextLabel: "Dalej: 4.20 Pentesting: metodologia i eskalacja →",
+    html: `
+      <p class="muted">Nawet idealnie napisany kod może wyciec sekrety przez fizyczne skutki uboczne działania krzemu, pamięci lub peryferiów.</p>
+      <ul class="clean">
+        <li><strong>Spectre &amp; Meltdown:</strong> wykorzystanie spekulacyjnego wykonywania instrukcji i pamięci podręcznej CPU do odczytu pamięci z innych kontekstów/procesów.</li>
+        <li><strong>Rowhammer:</strong> wielokrotne, szybkie odświeżanie sąsiednich wierszy DRAM powodujące odwracanie bitów (<em>bit flips</em>) w przyległych komórkach — potencjalna eskalacja uprawnień lub przełamanie izolacji wirtualizacji.</li>
+        <li><strong>BadUSB / USB Rubber Ducky:</strong> kontroler USB udaje klawiaturę (HID) i wstrzykuje sekwencje klawiszy szybciej niż człowiek, omijając proste skanery plików na pamięci flash.</li>
+        <li><strong>Emisja EM &amp; ataki akustyczne:</strong> analiza promieniowania elektromagnetycznego (TEMPEST), poboru mocy (<em>DPA</em>) lub dźwięku klawiszy (<em>acoustic side-channel</em>) do odtworzenia fragmentów wpisywanych haseł.</li>
+      </ul>
+      <div class="info-box warn"><strong>Ciekawostka:</strong> w atakach <em>Rowhammer</em> obroną są m.in. <strong>ECC memory</strong> (z odpowiednimi mechanizmami TRR), aktualizacje mikrokodu CPU oraz izolacja fizyczna/sprzętowa w środowiskach o najwyższym ryzyku.</div>
+    `
+  },
+  cyber_20: {
+    navLabel: "4.20 Pentesting: metodologia i eskalacja",
+    eyebrow: "Część 4 • Blok D • Moduł 4.20",
+    title: "Testy penetracyjne: PTES/OSSTMM, rekonesans, Nmap, eksploatacja i eskalacja",
+    nextView: "cyber_21",
+    nextLabel: "Dalej: 4.21 Legendarne ataki i ciekawostki →",
+    html: `
+      <h2>1. Fazy testu penetracyjnego (z zachowaniem RoE)</h2>
+      <ol class="clean">
+        <li><strong>Scope &amp; Rules of Engagement (RoE):</strong> zakres IP/domen, okna czasowe, zakazane testy (np. DoS na produkcji), kontakty awaryjne.</li>
+        <li><strong>Rekonesans (pasywny i aktywny):</strong> OSINT, DNS, subdomeny, technologie, certyfikaty CT.</li>
+        <li><strong>Skanowanie i enumeracja:</strong> porty, wersje usług, konfiguracje SMB/LDAP/HTTP (np. <code>nmap -sV -sC</code>).</li>
+        <li><strong>Weryfikacja podatności i eksploatacja:</strong> potwierdzenie realnego wpływu (bez zbędnego ryzyka), unikanie destrukcyjnych ładunków.</li>
+        <li><strong>Post-exploitation &amp; raportowanie:</strong> ścieżki ruchu bocznego, eskalacja uprawnień, odtwarzalne PoC, ocena ryzyka i konkretne rekomendacje naprawcze.</li>
+      </ol>
+      <h2>2. Eskalacja uprawnień (Privesc)</h2>
+      <p>Na Linuxie analizuje się m.in. SUID/SGID (<em>GTFOBins</em>), <code>sudo -l</code>, zadania cron, podatne usługi i kernel; na Windowsie — usługi z <em>unquoted service path</em> lub słabymi ACL, tokeny (<em>SeImpersonate</em>), harmonogramy i błędne GPO. W środowiskach produkcyjnych kluczowe jest rozdzielenie kont uprzywilejowanych (<strong>PAW</strong> — <em>Privileged Access Workstations</em>).</p>
+    `
+  },
+  cyber_21: {
+    navLabel: "4.21 Legendarne ataki i ciekawostki",
+    eyebrow: "Część 4 • Blok D • Moduł 4.21",
+    title: "Ciekawostki i legendarne ataki: Stuxnet, NotPetya, Morris Worm i Operation Aurora",
+    nextView: "cyber_22",
+    nextLabel: "Dalej: 4.22 SOC, SIEM, Sysmon i korelacja →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Incydent / Rok</th><th>Kluczowy mechanizm</th><th>Główna lekcja dla inżyniera</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Morris Worm (1988)</strong></td><td>Pierwszy szeroko rozpowszechniony robak internetowy (m.in. <code>fingerd</code>, <code>sendmail</code>, słabe hasła) — unieruchomił ok. 10% sieci.</td><td>Nawet „eksperyment” bez kill-switcha i kontroli propagacji wywołuje globalny kryzys; powstał CERT/CC.</td></tr>
+            <tr><td><strong>Operation Aurora (2009/2010)</strong></td><td>Zaawansowany APT wykorzystujący m.in. zero-day w IE do kradzieży własności intelektualnej.</td><td>Ochrona repozytoriów kodu, zarządzania tożsamością i segmentacji sieci jest krytyczna.</td></tr>
+            <tr><td><strong>Stuxnet (2010)</strong></td><td>Robak celujący w sterowniki PLC Siemens (ICS/SCADA), łączący 4 zero-daye Windows i kradzione certyfikaty.</td><td><em>Air-gap</em> nie jest absolutny (nośniki USB, stacje inżynierskie); OT wymaga monitoringu behawioralnego.</td></tr>
+            <tr><td><strong>WannaCry / NotPetya (2017)</strong></td><td>Wykorzystanie EternalBlue (SMBv1); NotPetya użył mechanizmów wipera maskowanego jako ransomware.</td><td>Zarządzanie podatnościami (patching), wyłączanie przestarzałych protokołów i testy odtwarzania backupów.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `
+  },
+  cyber_22: {
+    navLabel: "4.22 SOC, SIEM, Sysmon i korelacja",
+    eyebrow: "Część 4 • Blok E • Moduł 4.22",
+    title: "Praca w SOC: logi systemowe, Sysmon, auditd, SIEM i SOAR",
+    nextView: "cyber_23",
+    nextLabel: "Dalej: 4.23 Threat Intelligence i YARA/Sigma →",
+    html: `
+      <p class="muted"><strong>Security Operations Center (SOC)</strong> łączy ludzi, procesy i technologię do ciągłego wykrywania, analizy i reagowania na zagrożenia.</p>
+      <h2>1. Telemetria, która ma znaczenie</h2>
+      <ul class="clean">
+        <li><strong>Windows:</strong> podstawowe Event Logi + <strong>Sysmon</strong> (np. Event ID <code>1</code> tworzenie procesów, <code>3</code> połączenia sieciowe, <code>7</code> ładowanie modułów, <code>10</code> dostęp do procesów np. LSASS, <code>22</code> zapytania DNS).</li>
+        <li><strong>Linux:</strong> <code>auditd</code> (syscalle, zmiany plików), <code>journald</code>, logi SSH/sudo oraz telemetria eBPF.</li>
+        <li><strong>Sieć i chmura:</strong> NetFlow/IPFIX, DNS logs, proxy/TLS metadata, CloudTrail / Activity Logs.</li>
+      </ul>
+      <h2>2. SIEM, SOAR i jakość alertów</h2>
+      <p><strong>SIEM</strong> agreguje, normalizuje i koreluje zdarzenia w czasie rzeczywistym; <strong>SOAR</strong> automatyzuje powtarzalne kroki (np. wzbogacanie IoC, izolacja hosta, otwarcie ticketu). Największym wrogiem SOC jest <em>alert fatigue</em> — dlatego liczy się strojenie reguł, kontekst aktywów (<em>CMDB/asset criticality</em>) i jasne <em>playbooki</em>.</p>
+    `
+  },
+  cyber_23: {
+    navLabel: "4.23 Threat Intelligence i YARA/Sigma",
+    eyebrow: "Część 4 • Blok E • Moduł 4.23",
+    title: "Threat Intelligence & Hunting: MITRE ATT&CK, IoC/IoA, Pyramid of Pain, YARA i Sigma",
+    nextView: "cyber_24",
+    nextLabel: "Dalej: 4.24 DFIR: RAM, dyski i artefakty →",
+    html: `
+      <h2>1. Piramida bólu (Pyramid of Pain) i MITRE ATT&CK</h2>
+      <ul class="clean">
+        <li><strong>IoC vs IoA:</strong> <em>Indicator of Compromise</em> (hashe, IP, domeny — łatwo rotowane) vs <em>Indicator of Attack</em> (intencja i zachowanie, np. łańcuch procesów).</li>
+        <li><strong>Piramida bólu:</strong> od najłatwiejszych do zmiany przez atakującego (<em>hash values</em>) po najtrudniejsze (<strong>TTPs</strong> — <em>Tactics, Techniques, and Procedures</em>).</li>
+        <li><strong>MITRE ATT&amp;CK:</strong> wspólny język mapowania zachowań (np. <em>Initial Access → Execution → Persistence → Lateral Movement</em>) oraz pokrycia detekcji (<em>ATT&amp;CK Navigator</em>).</li>
+      </ul>
+      <h2>2. Reguły detekcji i Threat Hunting</h2>
+      <p><strong>YARA</strong> służy do identyfikacji wzorców w plikach/pamięci (malware, webshelle), a <strong>Sigma</strong> to generyczny format reguł dla logów SIEM/EDR, tłumaczony na konkretne zapytania. <em>Threat hunting</em> to hipotezowe poszukiwanie zagrożeń, które nie wywołały jeszcze alertu (np. nietypowe harmonogramy zadań, rzadkie binaria z katalogów tymczasowych).</p>
+    `
+  },
+  cyber_24: {
+    navLabel: "4.24 DFIR: RAM, dyski i artefakty",
+    eyebrow: "Część 4 • Blok E • Moduł 4.24",
+    title: "Informatyka śledcza (DFIR): kolejność ulotności, RAM, obrazy dysków i artefakty",
+    nextView: "cyber_25",
+    nextLabel: "Dalej: 4.25 Reverse Engineering i sandboxy →",
+    html: `
+      <h2>1. Kolejność ulotności (Order of Volatility — RFC 3227)</h2>
+      <p class="muted">Najpierw zabezpieczamy dane, które znikają najszybciej: rejestry CPU/cache → pamięć RAM → tablice połączeń/procesów → tymczasowe systemy plików → dyski i nośniki → logi zdalne/archiwum. Zachowaj <strong>Chain of Custody</strong> oraz hashe (SHA-256) obrazów dowodowych.</p>
+      <h2>2. Kluczowe artefakty śledcze</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Obszar</th><th>Artefakt / Narzędzie</th><th>Co ujawnia</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Pamięć RAM</strong></td><td>Dump pamięci + <strong>Volatility</strong></td><td>Ukryte procesy, połączenia sieciowe, wstrzyknięty kod, klucze/sekrety.</td></tr>
+            <tr><td><strong>Wykonanie (Windows)</strong></td><td><code>Prefetch</code>, <code>Amcache</code>, <code>Shimcache</code></td><td>Ślady uruchamiania programów (nawet po usunięciu pliku z dysku).</td></tr>
+            <tr><td><strong>Trwałość i UI</strong></td><td>Rejestr (<code>Run</code>/<code>Services</code>), <code>BAM/DAM</code>, <code>Jump Lists</code></td><td>Autostart, usługi, ostatnio otwierane dokumenty i udziały sieciowe.</td></tr>
+            <tr><td><strong>System plików</strong></td><td><code>$MFT</code>, <code>$UsnJrnl</code>, timeline (<code>Plaso/Timesketch</code>)</td><td>Tworzenie/zmiany plików, strumienie ADS, korelacja zdarzeń w czasie.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `
+  },
+  cyber_25: {
+    navLabel: "4.25 Reverse Engineering i sandboxy",
+    eyebrow: "Część 4 • Blok E • Moduł 4.25",
+    title: "Podstawy inżynierii wstecznej: analiza statyczna, dynamiczna, Ghidra i sandboxy",
+    nextView: "cyber_26",
+    nextLabel: "Dalej: 4.26 Incident Response (PICERL) →",
+    html: `
+      <h2>1. Analiza statyczna vs dynamiczna</h2>
+      <ul class="clean">
+        <li><strong>Statyczna (bez uruchamiania):</strong> hashe, nagłówki PE/ELF, sekcje, entropia (pakery/UPX), ciągi znaków (<em>strings</em>), importy API (np. <code>VirtualAllocEx</code>, <code>WriteProcessMemory</code>), dekompilacja w <strong>Ghidra</strong> lub IDA.</li>
+        <li><strong>Dynamiczna (w izolacji):</strong> obserwacja zachowania w sandboxie (API calls, DNS, rejestr, pliki), debugowanie (<strong>x64dbg</strong>, GDB) z użyciem breakpointów i patchowaniem skoków warunkowych.</li>
+      </ul>
+      <h2>2. Anti-Analysis i bezpieczne laboratorium</h2>
+      <p>Próbki często sprawdzają artefakty VM/debuggera (<em>CPUID</em>, <code>IsDebuggerPresent</code>, opóźnienia czasowe). Analizę prowadzi się na odizolowanych maszynach (brak dostępu do sieci produkcyjnej, snapshoty, kontrolowany <em>sinkhole</em> DNS) z pełną świadomością prawną i etyczną.</p>
+    `
+  },
+  cyber_26: {
+    navLabel: "4.26 Incident Response (PICERL)",
+    eyebrow: "Część 4 • Blok E • Moduł 4.26",
+    title: "Reagowanie na incydenty (PICERL): triaż, izolacja, eradykacja i lessons learned",
+    nextView: "quiz_cyber",
+    nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
+    html: `
+      <ol class="clean">
+        <li><strong>Preparation:</strong> playbooki, kontakty (CSIRT/IOD/prawnicy), obrazy referencyjne, kopie offline.</li>
+        <li><strong>Identification (Triaż):</strong> potwierdzenie incydentu, określenie zakresu i klasyfikacja (np. TLP).</li>
+        <li><strong>Containment (Izolacja):</strong> krótkoterminowa (odcięcie VLAN/hosta, blokada tokenów/sesji) i długoterminowa — z zachowaniem dowodów (często lepiej <em>network quarantine</em> niż natychmiastowy reboot).</li>
+        <li><strong>Eradication:</strong> usunięcie złośliwych artefaktów, zamknięcie wektora wejścia, rotacja poświadczeń i kluczy (w tym <code>krbtgt</code> przy kompromitacji AD).</li>
+        <li><strong>Recovery:</strong> kontrolowane przywracanie usług, wzmożony monitoring i testy integralności.</li>
+        <li><strong>Lessons Learned:</strong> post-mortem bez szukania kozła ofiarnego, aktualizacja reguł detekcji i zadań CAPA.</li>
+      </ol>
+      <div class="info-box warn"><strong>Współpraca z RODO (art. 33–34):</strong> równolegle do działań technicznych zespół IR musi przekazać IOD fakty potrzebne do oceny ryzyka i ewentualnego zgłoszenia naruszenia w ciągu <strong>72 godzin</strong>.</div>
+    `
   }
 });
+
+// Dopisanie nowych haseł z Bloków D i E (4.16–4.26) do Encyklopedii Pojęć
+window.SAFEHUB_DATA.encyklopedia.push(
+  // Socjotechnika i malware (4.16–4.19)
+  { t: "AiTM (Adversary-in-the-Middle)", c: "CYBER", d: "Atak phishingowy z użyciem reverse proxy pośredniczącego w logowaniu — przechwytuje nie tylko hasło, ale też token/cookie sesji." },
+  { t: "Fileless Malware", c: "CYBER", d: "Złośliwe oprogramowanie działające głównie w pamięci (np. przez PowerShell, WMI, wstrzyknięcia procesów), minimalizujące ślady na dysku." },
+  { t: "LOLBins / GTFOBins", c: "CYBER", d: "Legalne narzędzia i binaria wbudowane w system (Windows / Linux), wykorzystywane przez atakujących do pobierania plików, proxy execution lub eskalacji." },
+  { t: "Rowhammer", c: "CYBER", d: "Sprzętowy atak na pamięć DRAM wykorzystujący powtarzany dostęp do wierszy do wywołania bit-flipów w sąsiednich komórkach." },
+  { t: "Spectre / Meltdown", c: "CYBER", d: "Klasa podatności mikroarchitekturalnych CPU (m.in. spekulacyjne wykonanie i cache), pozwalająca na wyciek danych z innych kontekstów pamięci." },
+  { t: "BadUSB", c: "CYBER", d: "Atak wykorzystujący przeprogramowany kontroler USB udający urządzenie HID (np. klawiaturę) do wstrzykiwania poleceń." },
+
+  // Pentesting i historia (4.20–4.21)
+  { t: "PTES", c: "CYBER", d: "Penetration Testing Execution Standard — metodyka testów penetracyjnych obejmująca m.in. zakres (RoE), rekonesans, eksploatację i raportowanie." },
+  { t: "Stuxnet", c: "CYBER", d: "Zaawansowany robak (2010) celujący w sterowniki PLC/SCADA w infrastrukturze przemysłowej, wykorzystujący m.in. luki zero-day i kradzione certyfikaty." },
+
+  // SOC, DFIR, RE i IR (4.22–4.26)
+  { t: "Sysmon", c: "CYBER", d: "Rozszerzone logowanie zdarzeń dla Windows dostarczające szczegółowej telemetrii (procesy, połączenia sieciowe, ładowanie DLL, dostęp do pamięci)." },
+  { t: "SOAR", c: "CYBER", d: "Security Orchestration, Automation and Response — automatyzacja playbooków, wzbogacania IoC i działań reagowania w SOC." },
+  { t: "Pyramid of Pain", c: "CYBER", d: "Model obrazujący koszt zmiany wskaźników dla atakującego — od hashy (najłatwiejsze) po TTP (najtrudniejsze do porzucenia)." },
+  { t: "YARA / Sigma", c: "CYBER", d: "Formaty reguł detekcji: YARA służy do skanowania plików/pamięci pod kątem wzorców, a Sigma opisuje reguły wykrywania dla logów SIEM/EDR." },
+  { t: "Order of Volatility", c: "CYBER", d: "Zasada informatyki śledczej (RFC 3227) nakazująca zabezpieczać dowody w kolejności od najbardziej ulotnych (RAM, sesje) po trwałe (dyski, archiwa)." },
+  { t: "Ghidra", c: "CYBER", d: "Open-source’owe środowisko do inżynierii wstecznej (disassembler i dekompilator) wykorzystywane w analizie statycznej binariów." },
+  { t: "PICERL", c: "CYBER", d: "Cykl reagowania na incydenty: Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned." }
+);
 
 // Dopisanie nowych haseł z Bloku B (4.6–4.10) do Encyklopedii Pojęć
 window.SAFEHUB_DATA.encyklopedia.push(
