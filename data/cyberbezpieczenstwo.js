@@ -823,60 +823,6 @@ Policy: https://example.org/security-policy</code></pre>
   }
 });
 // ... existing code ...
-window.SAFEHUB_DATA.encyklopedia.push(
-  // ... existing code ...
-  // Blok F (4.27–4.32)
-  { t: "Prompt Injection", c: "CYBER", d: "Próba nadpisania instrukcji modelu AI przez złośliwe dane wejściowe (bezpośrednie lub ukryte w treści zewnętrznej)." },
-  { t: "HNDL", c: "CYBER", d: "Harvest Now, Decrypt Later — gromadzenie zaszyfrowanych danych z myślą o ich przyszłym odszyfrowaniu." },
-  { t: "Purdue Model", c: "CYBER", d: "Hierarchiczny model segmentacji sieci przemysłowych (OT) i korporacyjnych (IT) ułatwiający izolację stref." },
-  { t: "CVD", c: "CYBER", d: "Coordinated Vulnerability Disclosure — proces bezpiecznego zgłaszania, weryfikacji i usuwania podatności." }
-);
-
-// Dopisanie nowych haseł z Bloków D i E (4.16–4.26) do Encyklopedii Pojęć
-window.SAFEHUB_DATA.encyklopedia.push(
-  // Socjotechnika i malware (4.16–4.19)
-  { t: "AiTM (Adversary-in-the-Middle)", c: "CYBER", d: "Atak phishingowy z użyciem reverse proxy pośredniczącego w logowaniu — przechwytuje nie tylko hasło, ale też token/cookie sesji." },
-  { t: "Fileless Malware", c: "CYBER", d: "Złośliwe oprogramowanie działające głównie w pamięci (np. przez PowerShell, WMI, wstrzyknięcia procesów), minimalizujące ślady na dysku." },
-  { t: "LOLBins / GTFOBins", c: "CYBER", d: "Legalne narzędzia i binaria wbudowane w system (Windows / Linux), wykorzystywane przez atakujących do pobierania plików, proxy execution lub eskalacji." },
-  { t: "Rowhammer", c: "CYBER", d: "Sprzętowy atak na pamięć DRAM wykorzystujący powtarzany dostęp do wierszy do wywołania bit-flipów w sąsiednich komórkach." },
-  { t: "Spectre / Meltdown", c: "CYBER", d: "Klasa podatności mikroarchitekturalnych CPU (m.in. spekulacyjne wykonanie i cache), pozwalająca na wyciek danych z innych kontekstów pamięci." },
-  { t: "BadUSB", c: "CYBER", d: "Atak wykorzystujący przeprogramowany kontroler USB udający urządzenie HID (np. klawiaturę) do wstrzykiwania poleceń." },
-
-  // Pentesting i historia (4.20–4.21)
-  { t: "PTES", c: "CYBER", d: "Penetration Testing Execution Standard — metodyka testów penetracyjnych obejmująca m.in. zakres (RoE), rekonesans, eksploatację i raportowanie." },
-  { t: "Stuxnet", c: "CYBER", d: "Zaawansowany robak (2010) celujący w sterowniki PLC/SCADA w infrastrukturze przemysłowej, wykorzystujący m.in. luki zero-day i kradzione certyfikaty." },
-
-  // SOC, DFIR, RE i IR (4.22–4.26)
-  { t: "Sysmon", c: "CYBER", d: "Rozszerzone logowanie zdarzeń dla Windows dostarczające szczegółowej telemetrii (procesy, połączenia sieciowe, ładowanie DLL, dostęp do pamięci)." },
-  { t: "SOAR", c: "CYBER", d: "Security Orchestration, Automation and Response — automatyzacja playbooków, wzbogacania IoC i działań reagowania w SOC." },
-  { t: "Pyramid of Pain", c: "CYBER", d: "Model obrazujący koszt zmiany wskaźników dla atakującego — od hashy (najłatwiejsze) po TTP (najtrudniejsze do porzucenia)." },
-  { t: "YARA / Sigma", c: "CYBER", d: "Formaty reguł detekcji: YARA służy do skanowania plików/pamięci pod kątem wzorców, a Sigma opisuje reguły wykrywania dla logów SIEM/EDR." },
-  { t: "Order of Volatility", c: "CYBER", d: "Zasada informatyki śledczej (RFC 3227) nakazująca zabezpieczać dowody w kolejności od najbardziej ulotnych (RAM, sesje) po trwałe (dyski, archiwa)." },
-  { t: "Ghidra", c: "CYBER", d: "Open-source’owe środowisko do inżynierii wstecznej (disassembler i dekompilator) wykorzystywane w analizie statycznej binariów." },
-  { t: "PICERL", c: "CYBER", d: "Cykl reagowania na incydenty: Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned." }
-);
-
-// Dopisanie nowych haseł z Bloku B (4.6–4.10) do Encyklopedii Pojęć
-window.SAFEHUB_DATA.encyklopedia.push(
-  // Sieci (4.6 – 4.7)
-  { t: "ARP Spoofing", c: "CYBER", d: "Atak w warstwie L2 polegający na rozsyłaniu fałszywych odpowiedzi ARP w celu przechwycenia ruchu (MITM). Obrona: Dynamic ARP Inspection (DAI)." },
-  { t: "VLAN Hopping", c: "CYBER", d: "Atak umożliwiający przeskok między izolowanymi sieciami VLAN (Switch Spoofing / Double Tagging)." },
-  { t: "DNSSEC", c: "CYBER", d: "Rozszerzenie DNS dodające podpisy kryptograficzne do rekordów — chroni przed zatruciem pamięci podręcznej (DNS Cache Poisoning)." },
-  { t: "BGP Hijacking", c: "CYBER", d: "Przejęcie lub przekierowanie globalnego ruchu internetowego przez ogłoszenie fałszywego prefiksu IP. Obrona: RPKI." },
-  { t: "WAF (Web Application Firewall)", c: "CYBER", d: "Zapora działająca w warstwie aplikacji (L7 HTTP/HTTPS), filtrująca ataki z OWASP Top 10 (SQLi, XSS, SSRF)." },
-  { t: "IDS / IPS", c: "CYBER", d: "Systemy wykrywania (IDS — pasywne alarmowanie) i zapobiegania (IPS — aktywne blokowanie) włamaniom w sieci." },
-  { t: "DMZ (Strefa zdemilitaryzowana)", c: "CYBER", d: "Odizolowany segment sieci dla usług dostępnych z Internetu (WWW, proxy, poczta), chroniący wewnętrzny LAN." },
-  { t: "Honeypot", c: "CYBER", d: "Celowo wystawiona pułapka symulująca podatną usługę lub serwer — wykrywa intruzów niemal bez fałszywych alarmów." },
-  { t: "RPKI (ROA)", c: "CYBER", d: "Kryptograficzna infrastruktura wiążąca prefiksy IP z numerami AS (ASN), pomagająca wykrywać i odrzucać fałszywe ogłoszenia BGP." },
-  { t: "DNS Tunneling", c: "CYBER", d: "Ukrywanie komunikacji C2 lub eksfiltracji danych w zapytaniach i odpowiedziach DNS (np. rekordy TXT), często wykrywane przez analizę entropii i Zeek." },
-
-  // Poczta, VPN, Wi-Fi (4.8 – 4.9)
-  { t: "SPF / DKIM / DMARC", c: "CYBER", d: "Trzy standardy DNS chroniące pocztę przed spoofingiem: SPF (lista uprawnionych IP), DKIM (podpis kryptograficzny), DMARC (polityka odrzucania i raporty)." },
-  { t: "WireGuard", c: "CYBER", d: "Nowoczesny, szybki i lekki protokół VPN oparty na UDP, ChaCha20-Poly1305 i Curve25519." },
-  { t: "WPA3 / SAE", c: "CYBER", d: "Najnowszy standard bezpieczeństwa Wi-Fi zastępujący podatny WPA2-PSK; odporny na słownikowe ataki offline." },
-  { t: "Evil Twin (Wi-Fi)", c: "CYBER", d: "Fałszywy punkt dostępowy podszywający się pod legalną sieć Wi-Fi w celu przechwycenia ruchu lub wyłudzenia haseł." },
-  { t: "802.1X / NAC", c: "CYBER", d: "Kontrola dostępu do sieci (portowej/Wi-Fi) oparta na tożsamości (RADIUS) oraz ocenie stanu urządzenia (posture) przed nadaniem dostępu." },
-
   // Active Directory (4.10)
   { t: "BloodHound", c: "CYBER", d: "Narzędzie grafowe do analizy relacji i ścieżek eskalacji uprawnień w środowisku Active Directory." },
   { t: "Kerberoasting", c: "CYBER", d: "Atak na Active Directory polegający na pobraniu biletu TGS dla konta usługowego (SPN) i łamaniu hasha hasła offline." },
@@ -885,15 +831,6 @@ window.SAFEHUB_DATA.encyklopedia.push(
   { t: "Golden Ticket", c: "CYBER", d: "Sfałszowany bilet Kerberos TGT podpisany wykradzionym hashem konta krbtgt — daje pełną kontrolę nad całą domeną AD." },
   { t: "AD CS (ESC1–ESC8)", c: "CYBER", d: "Klasa podatności w usługach certyfikatów Active Directory, gdzie błędne szablony lub konfiguracje pozwalają na eskalację uprawnień do domeny." },
 
-window.SAFEHUB_DATA.encyklopedia.push(
-  { t: "Indirect Prompt Injection", c: "CYBER", d: "Wstrzyknięcie złośliwych instrukcji do kontekstu LLM poprzez zewnętrzne dane (np. e-mail, załącznik, strona WWW lub dokument RAG)." },
-  { t: "Excessive Agency", c: "CYBER", d: "Klasa ryzyk agentów AI wynikająca z nadania zbyt szerokich uprawnień lub narzędzi bez odpowiednich ograniczeń i zatwierdzeń." },
-  { t: "Crypto-Agility", c: "CYBER", d: "Zdolność systemu do szybkiej wymiany algorytmów, kluczy i protokołów kryptograficznych (np. przy migracji do PQC)." },
-  { t: "Security.txt (RFC 9116)", c: "CYBER", d: "Standardowy plik kontaktowy dla badaczy bezpieczeństwa opisujący kanały zgłoszeń, politykę CVD i datę ważności." },
-  { t: "DORA", c: "CYBER", d: "Unijne rozporządzenie o operacyjnej odporności cyfrowej sektora finansowego (zarządzanie ryzykiem ICT, testy, incydenty, dostawcy)." },
-  { t: "CIS Controls", c: "CYBER", d: "Priorytetyzowany katalog praktycznych kontroli technicznych i organizacyjnych wspierający higienę cyberbezpieczeństwa." }
-);
-  
   // AppSec, API, Chmura, Kontenery i Supply Chain (4.11–4.15)
   { t: "SSRF (Server-Side Request Forgery)", c: "CYBER", d: "Podatność pozwalająca zmusić serwer do wysłania żądania do zasobów wewnętrznych lub usług metadanych (np. 169.254.169.254)." },
   { t: "IDOR / BOLA", c: "CYBER", d: "Brak autoryzacji na poziomie obiektu (Broken Object Level Authorization) — dostęp do cudzych zasobów po zmianie identyfikatora." },
@@ -903,5 +840,13 @@ window.SAFEHUB_DATA.encyklopedia.push(
   { t: "Container Escape", c: "CYBER", d: "Wyjście kodu z izolacji kontenera na system hosta (np. przez nadmiarowe uprawnienia, zamontowany docker.sock lub lukę jądra)." },
   { t: "SBOM", c: "CYBER", d: "Software Bill of Materials — wykaz komponentów i zależności oprogramowania (np. CycloneDX, SPDX) używany w zarządzaniu podatnościami." },
   { t: "Dependency Confusion", c: "CYBER", d: "Atak na łańcuch dostaw polegający na opublikowaniu złośliwej paczki o nazwie wewnętrznej biblioteki w publicznym repozytorium." },
-  { t: "Typosquatting", c: "CYBER", d: "Rejestracja domen lub paczek o nazwach zbliżonych do popularnych (literówki), aby przechwycić ruch lub wstrzyknąć złośliwy kod." }
+  { t: "Typosquatting", c: "CYBER", d: "Rejestracja domen lub paczek o nazwach zbliżonych do popularnych (literówki), aby przechwycić ruch lub wstrzyknąć złośliwy kod." },
+
+  // AI Security, PQC, Regulacje (dodatek Blok F)
+  { t: "Indirect Prompt Injection", c: "CYBER", d: "Wstrzyknięcie złośliwych instrukcji do kontekstu LLM poprzez zewnętrzne dane (np. e-mail, załącznik, strona WWW lub dokument RAG)." },
+  { t: "Excessive Agency", c: "CYBER", d: "Klasa ryzyk agentów AI wynikająca z nadania zbyt szerokich uprawnień lub narzędzi bez odpowiednich ograniczeń i zatwierdzeń." },
+  { t: "Crypto-Agility", c: "CYBER", d: "Zdolność systemu do szybkiej wymiany algorytmów, kluczy i protokołów kryptograficznych (np. przy migracji do PQC)." },
+  { t: "Security.txt (RFC 9116)", c: "CYBER", d: "Standardowy plik kontaktowy dla badaczy bezpieczeństwa opisujący kanały zgłoszeń, politykę CVD i datę ważności." },
+  { t: "DORA", c: "CYBER", d: "Unijne rozporządzenie o operacyjnej odporności cyfrowej sektora finansowego (zarządzanie ryzykiem ICT, testy, incydenty, dostawcy)." },
+  { t: "CIS Controls", c: "CYBER", d: "Priorytetyzowany katalog praktycznych kontroli technicznych i organizacyjnych wspierający higienę cyberbezpieczeństwa." }
 );
