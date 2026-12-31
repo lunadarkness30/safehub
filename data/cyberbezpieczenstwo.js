@@ -312,6 +312,133 @@ Object.assign(window.SAFEHUB_DATA.extra, {
       </ul>
       <div class="info-box warn"><strong>Jak bronić AD?</strong> Wdrożenie modelu <strong>Tiering</strong> (Tier 0 = Kontrolery Domeny, Tier 1 = Serwery, Tier 2 = Stacje robocze), zakaz logowania Domain Admina na zwykłe stacje, <strong>Protected Users</strong>, gMSA, oraz podwójna rotacja hasła <code>krbtgt</code> po incydencie.</div>
     `
+  },
+  cyber_11: {
+    navLabel: "4.11 OWASP Top 10 i logika biznesowa",
+    eyebrow: "Część 4 • Blok C • Moduł 4.11",
+    title: "OWASP Top 10: SQLi, XSS, CSRF, SSRF, IDOR/BOLA, XXE i błędy logiki",
+    nextView: "cyber_12",
+    nextLabel: "Dalej: 4.12 Bezpieczeństwo API, JWT i OAuth →",
+    html: `
+      <p class="muted">Bezpieczeństwo aplikacji webowych to jeden z najczęstszych wektorów wejścia w realnych włamaniach. W praktyce pentesterów luki z <strong>OWASP Top 10</strong> często łączą się w łańcuchy (<em>exploit chains</em>).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Podatność</th><th>Mechanizm ataku</th><th>Obrona i weryfikacja</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SQL Injection (SQLi)</strong></td><td>Wstrzyknięcie zapytań SQL przez niezwalidowane dane (także <em>Blind/Time-based</em> i <em>Second-order SQLi</em>).</td><td>Zapytania parametryzowane (<em>Prepared Statements</em>), ORM bez surowej konkatenacji, zasada najmniejszych przywilejów konta DB.</td></tr>
+            <tr><td><strong>XSS (Stored / Reflected / DOM)</strong></td><td>Wstrzyknięcie JavaScriptu wykonywanego w kontekście ofiary (kradzież tokenów, akcje na koncie).</td><td>Kontekstowe kodowanie wyjścia, <code>HttpOnly</code> na cookies, rygorystyczne <strong>CSP (Content-Security-Policy)</strong>.</td></tr>
+            <tr><td><strong>CSRF</strong></td><td>Wymuszenie na przeglądarce ofiary wykonania żądania (np. przelewu) na innym serwisie.</td><td>Tokeny anty-CSRF (<em>Synchronizer Token</em>), <code>SameSite=Lax/Strict</code>, potwierdzenia dla operacji krytycznych.</td></tr>
+            <tr><td><strong>SSRF</strong></td><td>Zmuszenie serwera do wykonania żądania HTTP/gRPC/file do zasobów wewnętrznych (np. metadata chmury <code>169.254.169.254</code>).</td><td>Allowlista domen/IP, blokada zakresów RFC1918/link-local, wyłączenie przekierowań lub ponowna walidacja po DNS (<em>DNS rebinding</em>).</td></tr>
+            <tr><td><strong>IDOR / BOLA</strong></td><td>Podmiana identyfikatora zasobu (np. <code>/api/invoices/104</code> → <code>105</code>) bez weryfikacji własności.</td><td>Egzekwowanie autoryzacji po stronie serwera dla każdego zapytania (<em>object-level authorization</em>), UUID nie zastępuje ACL.</td></tr>
+            <tr><td><strong>XXE</strong></td><td>Nadużycie zewnętrznych encji XML (<code>&lt;!ENTITY&gt;</code>) do odczytu plików lokalnych lub SSRF.</td><td>Wyłączenie DTD i zewnętrznych encji w parserze XML; preferowanie JSON.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Błędy logiki biznesowej &amp; ciekawostki</h2>
+      <ul class="clean">
+        <li><strong>Race Condition (TOCTOU):</strong> <em>Time-of-Check to Time-of-Use</em> — wysłanie kilkudziesięciu równoległych żądań (np. użycie kodu rabatowego lub wypłata środków) zanim baza zaktualizuje saldo. Obrona: blokady pesymistyczne/optymistyczne, klucze idempotencji.</li>
+        <li><strong>HTTP Request Smuggling (CL.TE / TE.CL):</strong> rozjazd interpretacji długości ciała żądania między front-endem (CDN/reverse proxy) a back-endem — pozwala truć pamięć podręczną (<em>Web Cache Poisoning</em>) lub przemycać żądania innych użytkowników.</li>
+        <li><strong>Ciekawostka:</strong> podatności logiczne rzadko wykrywa skaner DAST, bo wymagają zrozumienia kontekstu biznesowego (np. ujemna ilość w koszyku obniżająca sumę zamówienia).</li>
+      </ul>
+    `
+  },
+  cyber_12: {
+    navLabel: "4.12 API, JWT, OAuth i Rate Limiting",
+    eyebrow: "Część 4 • Blok C • Moduł 4.12",
+    title: "Bezpieczeństwo API (REST, GraphQL), JWT, OAuth misconfig i Rate Limiting",
+    nextView: "cyber_13",
+    nextLabel: "Dalej: 4.13 Bezpieczeństwo chmury (IAM/IMDS) →",
+    html: `
+      <h2>1. Pułapki JWT (JSON Web Token)</h2>
+      <ul class="clean">
+        <li><strong><code>alg: none</code>:</strong> akceptowanie niepodpisanych tokenów przez bibliotekę — natychmiastowe podrobienie dowolnego <code>sub</code>/<code>role</code>.</li>
+        <li><strong>Key Confusion (RS256 → HS256):</strong> atakujący podpisuje token kluczem publicznym RSA jako sekretem HMAC, jeśli serwer nie wymusza jawnie algorytmu.</li>
+        <li><strong>Słabe sekrety i brak walidacji <code>iss</code>/<code>aud</code>/<code>exp</code>:</strong> tokeny powinny być krótkotrwałe, a wrażliwe sesje lepiej trzymać w serwerowym stanie lub rotowanych <em>Refresh Tokenach</em> z detekcją ponownego użycia (<em>reuse detection</em>).</li>
+      </ul>
+      <h2>2. REST, GraphQL i OAuth 2.0 misconfigurations</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Wektor</th><th>Na czym polega</th><th>Mitigacja</th></tr></thead>
+          <tbody>
+            <tr><td><strong>BFLA / Mass Assignment</strong></td><td>Wysłanie dodatkowego pola (np. <code>"isAdmin": true</code>) nadpisującego atrybuty obiektu.</td><td>Jawna allowlista pól DTO, schematy walidacji (Zod/Pydantic), rozdzielenie ról.</td></tr>
+            <tr><td><strong>GraphQL Abuse</strong></td><td>Głębokie zagnieżdżenia (DoS), brak limitów zapytań, otwarta <em>introspection</em> na produkcji.</td><td><em>Query depth/cost limiting</em>, <em>persisted queries</em>, wyłączenie introspekcji w prod.</td></tr>
+            <tr><td><strong>OAuth Redirect / State</strong></td><td>Otwarty <code>redirect_uri</code> lub brak parametru <code>state</code> (CSRF na logowaniu) / brak <strong>PKCE</strong>.</td><td>Ścisłe dopasowanie URI (bez wildcardów), <code>state</code>, obowiązkowe PKCE dla klientów publicznych.</td></tr>
+            <tr><td><strong>Brak Rate Limitingu</strong></td><td>Brute-force, credential stuffing, enumeracja zasobów.</td><td>Limity per IP + per konto/token, <em>leaky/token bucket</em>, <em>backoff</em>, WAF/CAPTCHA na wrażliwych endpointach.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `
+  },
+  cyber_13: {
+    navLabel: "4.13 Chmura: IAM, S3 i IMDSv2",
+    eyebrow: "Część 4 • Blok C • Moduł 4.13",
+    title: "Bezpieczeństwo chmury (AWS/Azure/GCP): Shared Responsibility, IAM i IMDSv2",
+    nextView: "cyber_14",
+    nextLabel: "Dalej: 4.14 Kontenery, Kubernetes i DevSecOps →",
+    html: `
+      <p class="muted">W chmurze model <strong>Shared Responsibility</strong> dzieli odpowiedzialność: dostawca odpowiada za bezpieczeństwo <em>of the cloud</em> (fizyka, hiperwizor, sieć bazowa), a klient za <em>in the cloud</em> (IAM, konfigurację, dane, tożsamości).</p>
+      <h2>1. Najczęstsze błędy w IAM i zasobach</h2>
+      <ul class="clean">
+        <li><strong>Nadmierne uprawnienia i „privilege escalation paths”:</strong> polityki z <code>*</code>, nieużywane klucze dostępu (<em>long-lived access keys</em>), brak MFA dla kont uprzywilejowanych. W chmurze rola z prawem do tworzenia funkcji Lambda lub modyfikacji <em>AssumeRolePolicy</em> często daje pełne przejęcie konta.</li>
+        <li><strong>Publiczne zasoby (S3 / Blob / GCS):</strong> brak blokady publicznego dostępu, brak szyfrowania KMS z rotacją i brak logowania dostępu (<em>CloudTrail / Audit Logs</em>).</li>
+        <li><strong>Cross-account &amp; federated trust:</strong> błędne warunki <code>ExternalId</code> przy zaufaniu do ról zewnętrznych (podatność na <em>Confused Deputy</em>).</li>
+      </ul>
+      <h2>2. Metadata Service: IMDSv1 vs IMDSv2</h2>
+      <div class="grid-2">
+        <div class="info-box warn">
+          <strong>IMDSv1 (podatne na SSRF)</strong>
+          <p class="muted">Wystarczy pojedyncze żądanie <code>GET http://169.254.169.254/latest/meta-data/iam/security-credentials/</code>, aby wyciągnąć tymczasowe klucze roli z podatnego proxy lub aplikacji.</p>
+        </div>
+        <div class="info-box teal">
+          <strong>IMDSv2 (session-oriented)</strong>
+          <p class="muted">Wymaga najpierw pobrania tokenu przez <code>PUT</code> z nagłówkiem TTL oraz użycia go w kolejnym żądaniu — utrudnia prostą eksploatację przez klasyczne SSRF/CSRF. Dodatkowo warto ograniczyć <code>hop limit</code>.</p>
+        </div>
+      </div>
+    `
+  },
+  cyber_14: {
+    navLabel: "4.14 Kontenery, K8s i DevSecOps",
+    eyebrow: "Część 4 • Blok C • Moduł 4.14",
+    title: "Kontenery i DevSecOps: ucieczki z kontenerów, Kubernetes, SAST/DAST/SCA i SBOM",
+    nextView: "cyber_15",
+    nextLabel: "Dalej: 4.15 Supply Chain Attacks (npm/PyPI) →",
+    html: `
+      <h2>1. Kontenery nie są maszynami wirtualnymi</h2>
+      <p class="muted">Kontenery dzielą <strong>jedno jądro systemu operacyjnego hosta</strong>. Błąd w jądrze lub niebezpieczna konfiguracja uruchamiania łatwo prowadzi do <em>container escape</em>.</p>
+      <ul class="clean">
+        <li><strong>Wektory ucieczki:</strong> flaga <code>--privileged</code>, montowanie <code>/var/run/docker.sock</code> wewnątrz kontenera, nadmiarowe <em>capabilities</em> (np. <code>CAP_SYS_ADMIN</code>, <code>CAP_DAC_READ_SEARCH</code>), podatności jądra (np. <em>Dirty Pipe / runc</em>).</li>
+        <li><strong>Hardening obrazu:</strong> <em>non-root user</em>, <code>readOnlyRootFilesystem: true</code>, minimalne obrazy (<em>distroless / scratch</em>), <code>seccomp</code> i <code>AppArmor/SELinux</code>.</li>
+      </ul>
+      <h2>2. Kubernetes i potok DevSecOps</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Element</th><th>Zakres</th><th>Dobra praktyka</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SAST / DAST / SCA</strong></td><td>Analiza kodu (statyczna), aplikacji (dynamiczna), zależności (CVE).</td><td>Bramki w CI/CD dla krytycznych CVE, triage <em>false positives</em>, automatyczne PR-y z łatkami.</td></tr>
+            <tr><td><strong>SBOM &amp; Signing</strong></td><td>Spis komponentów (CycloneDX / SPDX) i podpisywanie artefaktów (Cosign).</td><td>Weryfikacja podpisów w <em>Admission Controller</em> (Kyverno / OPA Gatekeeper) przed wdrożeniem.</td></tr>
+            <tr><td><strong>Sekrety w Git</strong></td><td>Wycieki kluczy API w commitach i historii.</td><td>Pre-commit/CI skanowanie (Gitleaks/TruffleHog), rotacja sekretów, <em>OIDC workload identity</em> zamiast statycznych kluczy.</td></tr>
+            <tr><td><strong>Kubernetes RBAC &amp; NetworkPolicy</strong></td><td>Izolacja podów i uprawnień API.</td><td>Domyślny <em>deny-all</em> dla ruchu podów, brak <code>cluster-admin</code> dla serwisów, szyfrowanie <em>Secrets at rest</em>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `
+  },
+  cyber_15: {
+    navLabel: "4.15 Supply Chain Attacks",
+    eyebrow: "Część 4 • Blok C • Moduł 4.15",
+    title: "Ataki na łańcuch dostaw: Dependency Confusion, Typosquatting i zatruwanie paczek",
+    nextView: "quiz_cyber",
+    nextLabel: "Dalej: Test Cyberbezpieczeństwa (10) →",
+    html: `
+      <p class="muted">Współczesne oprogramowanie w 80–90% składa się z bibliotek zewnętrznych i narzędzi CI/CD. Kompromitacja jednego pakietu lub buildera pozwala atakującemu wejść do setek organizacji naraz.</p>
+      <ul class="clean">
+        <li><strong>Typosquatting &amp; Combosquatting:</strong> publikacja złośliwych paczek o nazwach zbliżonych do popularnych (np. literówki w npm/PyPI) z ukrytym kodem w skryptach instalacyjnych (<code>postinstall</code> / <code>setup.py</code>).</li>
+        <li><strong>Dependency Confusion:</strong> gdy menedżer pakietów najpierw odpytuje publiczny rejestr o nazwę używaną wewnątrz firmy (np. prywatny pakiet bez rezerwacji w npm), atakujący może opublikować wyższą wersję publicznie i przejąć budowanie.</li>
+        <li><strong>Account Takeover maintainerów:</strong> przejęcie konta autora lub tokenu publikacji (obrona: <strong>FIDO2/2FA</strong>, <em>Trusted Publishing / OIDC</em>).</li>
+        <li><strong>Kompromitacja CI/CD &amp; artefaktów:</strong> zatrucie runnerów, podmiana binariów (historyczny przykład <strong>SolarWinds Orion / SUNBURST</strong>), ataki na aktualizacje OS/oprogramowania.</li>
+      </ul>
+      <div class="info-box teal"><strong>Obrona łańcucha dostaw:</strong> prywatne registry z <em>scoped packages</em> i blokadą namespace’ów, <em>lockfiles</em> z weryfikacją skrótów, izolowane/efemeryczne runnery CI, <strong>SLSA</strong> (poziomy integralności budowania) oraz <strong>SBOM</strong>.</div>
+    `
   }
 });
 
@@ -342,5 +469,16 @@ window.SAFEHUB_DATA.encyklopedia.push(
   { t: "AS-REP Roasting", c: "CYBER", d: "Atak na konta AD z wyłączoną pre-autentykacją Kerberos (DONT_REQ_PREAUTH), pozwalający łamać hashe offline." },
   { t: "Pass-the-Hash (PtH)", c: "CYBER", d: "Technika uwierzytelniania w NTLM przy użyciu samego hasha NT hasła, bez potrzeby jego łamania." },
   { t: "Golden Ticket", c: "CYBER", d: "Sfałszowany bilet Kerberos TGT podpisany wykradzionym hashem konta krbtgt — daje pełną kontrolę nad całą domeną AD." },
-  { t: "AD CS (ESC1–ESC8)", c: "CYBER", d: "Klasa podatności w usługach certyfikatów Active Directory, gdzie błędne szablony lub konfiguracje pozwalają na eskalację uprawnień do domeny." }
+  { t: "AD CS (ESC1–ESC8)", c: "CYBER", d: "Klasa podatności w usługach certyfikatów Active Directory, gdzie błędne szablony lub konfiguracje pozwalają na eskalację uprawnień do domeny." },
+
+  // AppSec, API, Chmura, Kontenery i Supply Chain (4.11–4.15)
+  { t: "SSRF (Server-Side Request Forgery)", c: "CYBER", d: "Podatność pozwalająca zmusić serwer do wysłania żądania do zasobów wewnętrznych lub usług metadanych (np. 169.254.169.254)." },
+  { t: "IDOR / BOLA", c: "CYBER", d: "Brak autoryzacji na poziomie obiektu (Broken Object Level Authorization) — dostęp do cudzych zasobów po zmianie identyfikatora." },
+  { t: "CSP (Content-Security-Policy)", c: "CYBER", d: "Nagłówek HTTP ograniczający źródła skryptów, stylów i zasobów w przeglądarce — istotna warstwa obrony przed XSS." },
+  { t: "JWT (JSON Web Token)", c: "CYBER", d: "Kompaktowy format tokenów (często w OIDC/API); podatny na błędy algorytmu (alg: none, key confusion) i brak walidacji claimów." },
+  { t: "IMDSv2", c: "CYBER", d: "Bezpieczniejsza wersja usługi metadanych instancji w chmurze oparta na sesji i tokenie TTL, utrudniająca prostą eksploatację SSRF." },
+  { t: "Container Escape", c: "CYBER", d: "Wyjście kodu z izolacji kontenera na system hosta (np. przez nadmiarowe uprawnienia, zamontowany docker.sock lub lukę jądra)." },
+  { t: "SBOM", c: "CYBER", d: "Software Bill of Materials — wykaz komponentów i zależności oprogramowania (np. CycloneDX, SPDX) używany w zarządzaniu podatnościami." },
+  { t: "Dependency Confusion", c: "CYBER", d: "Atak na łańcuch dostaw polegający na opublikowaniu złośliwej paczki o nazwie wewnętrznej biblioteki w publicznym repozytorium." },
+  { t: "Typosquatting", c: "CYBER", d: "Rejestracja domen lub paczek o nazwach zbliżonych do popularnych (literówki), aby przechwycić ruch lub wstrzyknąć złośliwy kod." }
 );
