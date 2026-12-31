@@ -905,3 +905,384 @@ window.SAFEHUB_DATA.encyklopedia.push(
   { t: "Dependency Confusion", c: "CYBER", d: "Atak na łańcuch dostaw polegający na opublikowaniu złośliwej paczki o nazwie wewnętrznej biblioteki w publicznym repozytorium." },
   { t: "Typosquatting", c: "CYBER", d: "Rejestracja domen lub paczek o nazwach zbliżonych do popularnych (literówki), aby przechwycić ruch lub wstrzyknąć złośliwy kod." }
 );
+// =========================================================================
+// SafeHub — OSINT / Biały Wywiad (Część 5, Moduły 5.1–5.12)
+// =========================================================================
+window.SAFEHUB_DATA = window.SAFEHUB_DATA || {};
+window.SAFEHUB_DATA.osint = window.SAFEHUB_DATA.osint || {};
+window.SAFEHUB_DATA.quizzes = window.SAFEHUB_DATA.quizzes || [];
+window.SAFEHUB_DATA.encyklopedia = window.SAFEHUB_DATA.encyklopedia || [];
+
+Object.assign(window.SAFEHUB_DATA.osint, {
+  osint_1: {
+    navLabel: "5.1 Wprowadzenie do OSINT",
+    eyebrow: "Część 5 • OSINT • Moduł 5.1",
+    title: "Wprowadzenie do OSINT: cykl wywiadowczy, źródła i granice prawne",
+    nextView: "osint_2",
+    nextLabel: "Dalej: 5.2 OPSEC śledczego →",
+    html: `
+      <p class="muted"><strong>OSINT (Open-Source Intelligence)</strong> to pozyskiwanie, weryfikacja i korelacja informacji z jawnych, legalnie dostępnych źródeł. W cyberbezpieczeństwie służy m.in. do mapowania powierzchni ataku (ASM), threat intelligence, weryfikacji dezinformacji oraz dochodzeń compliance.</p>
+      <h2>1. Cykl wywiadowczy w praktyce</h2>
+      <ol class="clean">
+        <li><strong>Direction (Cel i zakres):</strong> zdefiniowanie pytania badawczego, mandatu prawnego i kryteriów akceptacji.</li>
+        <li><strong>Collection:</strong> zbieranie artefaktów z rejestrów, archiwów, telemetrii i mediów z zachowaniem kontekstu.</li>
+        <li><strong>Processing &amp; Analysis:</strong> normalizacja, weryfikacja krzyżowa (<em>corroboration</em>) i oddzielenie faktów od hipotez.</li>
+        <li><strong>Dissemination:</strong> raport z oceną pewności (np. skale prawdopodobieństwa) i ograniczeniami źródeł.</li>
+      </ol>
+      <h2>2. Granice etyczne i prawne</h2>
+      <ul class="clean">
+        <li><strong>Legalność dostępu:</strong> OSINT nie obejmuje omijania uwierzytelniania, skanowania podatności bez zgody ani pozyskiwania danych z niejawnych wycieków w sposób naruszający prawo.</li>
+        <li><strong>Prywatność i RODO:</strong> w śledztwach biznesowych i compliance należy stosować minimalizację, retencję oraz unikać publikacji danych wrażliwych (doxxing/stalking).</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Poziom ufności</th><th>Kryterium weryfikacji</th><th>Przykład użycia w raporcie</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Wysoki</strong></td><td>Min. 2–3 niezależne źródła pierwotne + spójne metadane/hasze</td><td>Potwierdzona własność domeny w RDAP i logach CT.</td></tr>
+            <tr><td><strong>Średni</strong></td><td>Źródło pośrednie + częściowa korelacja w archiwach</td><td>Historyczna zmiana regulaminu w <code>web.archive.org</code>.</td></tr>
+            <tr><td><strong>Niski</strong></td><td>Pojedynczy wpis, brak daty/kontekstu lub ryzyko AI/manipulacji</td><td>Hipoteza wymagająca dalszego potwierdzenia.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info-box warn"><strong>Zasada SafeHub:</strong> W dochodzeniach wewnętrznych i audytach zawsze dokumentuj datę UTC pobrania, URL oraz sumę kontrolną pliku — bez tego materiał traci wartość dowodową.</div>
+    `
+  },
+  osint_2: {
+    navLabel: "5.2 OPSEC śledczego",
+    eyebrow: "Część 5 • OSINT • Moduł 5.2",
+    title: "OPSEC w OSINT: separacja tożsamości, środowiska i telemetrii",
+    nextView: "osint_3",
+    nextLabel: "Dalej: 5.3 Dorking i wyszukiwarki →",
+    html: `
+      <ul class="clean">
+        <li><strong>Separacja środowisk:</strong> dedykowane profile przeglądarki lub maszyny wirtualne oddzielające badania od tożsamości prywatnej i służbowej.</li>
+        <li><strong>Konta badawcze (sock puppets):</strong> stosowane wyłącznie tam, gdzie wymaga tego metodologia i polityka organizacji; unikanie wycieku metadanych lub powiązań z głównym kontem.</li>
+        <li><strong>Kontrola wycieków:</strong> świadomość logowania zapytań przez dostawców, DNS, WebRTC oraz unikanie przypadkowego przesyłania poufnych artefaktów do publicznych usług.</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kierunek</th><th>Przykładowe zasoby / narzędzia</th><th>Zastosowanie</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Środowiska</strong></td><td>Maszyny wirtualne, kontenery, profile izolowane</td><td>Oddzielenie artefaktów i historii przeglądania.</td></tr>
+            <tr><td><strong>Bezpieczeństwo linków</strong></td><td>Sandboxy URL, podgląd nagłówków HTTP</td><td>Wstępna ocena ryzyka przed interakcją.</td></tr>
+            <tr><td><strong>DNS i telemetria</strong></td><td>Szyfrowany DNS (DoH/DoT), blokada WebRTC</td><td>Ograniczenie wycieków zapytań w sieciach lokalnych.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Checklista OPSEC przed rozpoczęciem śledztwa</h2>
+      <ol class="clean">
+        <li>Sprawdź, czy w przeglądarce nie jesteś zalogowany na prywatne konto Google/Apple/GitHub.</li>
+        <li>Upewnij się, że pliki robocze mają nazwy bez identyfikatorów autora i są trzymane w zaszyfrowanym katalogu.</li>
+        <li>Nie wrzucaj poufnych zrzutów ekranu ani logów do publicznych skanerów lub translatorów.</li>
+      </ol>
+    `
+  },
+  osint_3: {
+    navLabel: "5.3 Dorking i wyszukiwarki",
+    eyebrow: "Część 5 • OSINT • Moduł 5.3",
+    title: "Zaawansowane wyszukiwanie, operatory i alternatywne indeksy",
+    nextView: "osint_4",
+    nextLabel: "Dalej: 5.4 SOCMINT i archiwa →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operator / Zasób</th><th>Przykładowe zapytanie</th><th>Zastosowanie</th></tr></thead>
+          <tbody>
+            <tr><td><code>site:</code></td><td><code>site:gov.pl "security.txt"</code></td><td>Wyszukiwanie dokumentów i polityk w domenie.</td></tr>
+            <tr><td><code>filetype:</code></td><td><code>filetype:pdf "raport"</code></td><td>Analiza publicznych publikacji i specyfikacji.</td></tr>
+            <tr><td><code>intitle:</code> / <code>inurl:</code></td><td><code>inurl:bip "zamówienia"</code></td><td>Zawężanie wyników do struktur informacyjnych.</td></tr>
+            <tr><td>Wykluczenia <code>-</code> i cudzysłów</td><td><code>"polityka prywatności" -szablon</code></td><td>Eliminacja szumu i wzorców generycznych.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="clean">
+        <li><strong>Różnice indeksów:</strong> różne wyszukiwarki inaczej traktują języki, lokalizacje, świeżość i wyłączenia.</li>
+        <li><strong>Audyt własnej domeny:</strong> dorking pomaga wykryć przypadkowo zaindeksowane katalogi, kopie zapasowe lub stare dokumenty z danymi kontaktowymi.</li>
+      </ul>
+      <pre><code>site:example.org (filetype:pdf OR filetype:xlsx) -inurl:archive
+"example.org" (inurl:admin OR inurl:login OR intitle:"index of")</code></pre>
+    `
+  },
+  osint_4: {
+    navLabel: "5.4 SOCMINT i archiwa",
+    eyebrow: "Część 5 • OSINT • Moduł 5.4",
+    title: "SOCMINT: analiza sieci powiązań, harmonogramów i archiwów WWW",
+    nextView: "osint_5",
+    nextLabel: "Dalej: 5.5 IMINT i GEOINT →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Obszar</th><th>Przykładowe strony / serwisy</th><th>Weryfikacja</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Archiwa WWW</strong></td><td><code>web.archive.org</code>, <code>archive.today</code></td><td>Historia zmian regulaminów, struktur i komunikatów.</td></tr>
+            <tr><td><strong>Weryfikacja kont</strong></td><td>Oficjalne kanały organizacji, BIP</td><td>Potwierdzanie autentyczności profili i ogłoszeń.</td></tr>
+            <tr><td><strong>Kody i repozytoria</strong></td><td>Publiczne dokumentacje, release notes</td><td>Wykrywanie ujawnionych nazw usług lub błędów.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="clean">
+        <li><strong>Analiza sygnałów:</strong> niespójności czasowych, botów, skoordynowanych kampanii oraz manipulacji kontekstem.</li>
+        <li><strong>Strefy czasowe:</strong> porównuj znaczniki UTC z lokalnymi harmonogramami pracy i publikacji.</li>
+      </ul>
+      <div class="info-box teal"><strong>Pułapka archiwów:</strong> Brak wpisu w archiwum nie oznacza, że strona nie istniała — mogła być blokowana przez <code>robots.txt</code>, nagłówki <code>noindex</code> lub autoryzację.</div>
+    `
+  },
+  osint_5: {
+    navLabel: "5.5 IMINT i GEOINT",
+    eyebrow: "Część 5 • OSINT • Moduł 5.5",
+    title: "Analiza zdjęć i wideo (IMINT / GEOINT): geolokalizacja i chronolokalizacja",
+    nextView: "osint_6",
+    nextLabel: "Dalej: 5.6 Metadane i analiza plików →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kategoria</th><th>Przykładowe serwisy / narzędzia</th><th>Zastosowanie</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Wyszukiwanie wsteczne</strong></td><td>Google Lens, TinEye, Yandex Images</td><td>Szukanie wcześniejszych publikacji i kadrowań.</td></tr>
+            <tr><td><strong>Słońce i cienie</strong></td><td><code>suncalc.org</code>, <code>peakfinder.org</code></td><td>Szacowanie pory dnia, azymutu i ukształtowania terenu.</td></tr>
+            <tr><td><strong>Mapy i ortofoto</strong></td><td>OpenStreetMap, Google Earth, <code>geoportal.gov.pl</code></td><td>Weryfikacja układu dróg, zabudowy i infrastruktury.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Procedura weryfikacji klatki wideo</h2>
+      <ol class="clean">
+        <li>Wyodrębnij niekompresowane klatki (np. z kluczowych momentów) i zapisz ich hasze SHA-256.</li>
+        <li>Zidentyfikuj 3–4 niezależne punkty orientacyjne (linie dachów, słupy, znaki, topografia).</li>
+        <li>Sprawdź spójność odbić, cieni i warunków pogodowych z archiwalnymi stacjami meteo.</li>
+      </ol>
+    `
+  },
+  osint_6: {
+    navLabel: "5.6 Metadane i analiza plików",
+    eyebrow: "Część 5 • OSINT • Moduł 5.6",
+    title: "Metadane (EXIF/XMP/OOXML), hasze i higieniczne udostępnianie",
+    nextView: "osint_7",
+    nextLabel: "Dalej: 5.7 Infrastruktura, DNS i CT →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Narzędzie / Format</th><th>Zakres</th><th>Uwaga praktyczna</th></tr></thead>
+          <tbody>
+            <tr><td><code>exiftool</code></td><td>JPG, TIFF, PDF, DOCX, MP4</td><td>Odczyt i usuwanie tagów przed publikacją.</td></tr>
+            <tr><td>Hasze (SHA-256)</td><td>Weryfikacja integralności plików</td><td>Łączenie artefaktów w raportach bez kopiowania treści.</td></tr>
+            <tr><td>OOXML / PDF</td><td>Autorzy, komentarze, ścieżki</td><td>Ryzyko wycieku struktury dysków i nazw kont.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>exiftool -a -G1 -s dokument.pdf
+sha256sum dokument.pdf &gt; dowody.sha256
+exiftool -all= -o czysty_dokument.pdf dokument.pdf</code></pre>
+    `
+  },
+  osint_7: {
+    navLabel: "5.7 Infrastruktura, DNS i CT",
+    eyebrow: "Część 5 • OSINT • Moduł 5.7",
+    title: "OSINT domen, IP i infrastruktury: WHOIS, DNS, CT i pasywny rekonesans",
+    nextView: "osint_8",
+    nextLabel: "Dalej: 5.8 Tożsamości i wycieki →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Źródło / Narzędzie</th><th>Rodzaj danych</th><th>Zastosowanie</th></tr></thead>
+          <tbody>
+            <tr><td><code>crt.sh</code></td><td>Logi Certificate Transparency</td><td>Wykrywanie subdomen i historii certyfikatów TLS.</td></tr>
+            <tr><td><code>bgp.he.net</code> / RDAP</td><td>ASN, prefiksy, rejestracje</td><td>Mapowanie własności sieci i dostawców.</td></tr>
+            <tr><td><code>shodan.io</code> / <code>censys.io</code></td><td>Banery, porty, certyfikaty</td><td>Inwentaryzacja ekspozycji zewnętrznej (ASM).</td></tr>
+            <tr><td><code>securitytrails.com</code> / DNS</td><td>Rekordy A, AAAA, MX, TXT, NS</td><td>Analiza zmian infrastruktury i poczty.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>dig +noall +answer example.org ANY
+dig +short TXT _dmarc.example.org
+curl -s "https://crt.sh/?q=%25.example.org&amp;output=json" | head -c 400</code></pre>
+    `
+  },
+  osint_8: {
+    navLabel: "5.8 Tożsamości i wycieki",
+    eyebrow: "Część 5 • OSINT • Moduł 5.8",
+    title: "Korelacja identyfikatorów, powiadomienia o incydentach i higiena kont",
+    nextView: "osint_9",
+    nextLabel: "Dalej: 5.9 FININT i rejestry publiczne →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Źródło / Technika</th><th>Zastosowanie</th><th>Ryzyko / Ograniczenie</th></tr></thead>
+          <tbody>
+            <tr><td><code>haveibeenpwned.com</code></td><td>Sprawdzanie ekspozycji adresów w incydentach</td><td>Wymaga weryfikacji kontekstu i rotacji poświadczeń.</td></tr>
+            <tr><td>Korelacja aliasów</td><td>Ocena ryzyka credential stuffing / phishingu</td><td>Fałszywe dopasowania przy popularnych nazwach.</td></tr>
+            <tr><td>Monitoring domen</td><td>Wykrywanie typosquattingu i lookalike</td><td>Konieczność odróżnienia kampanii od testów.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="clean">
+        <li><strong>Działania defensywne:</strong> wymuszenie MFA, unieważnienie aktywnych sesji, reset sekretów API oraz powiadomienie użytkowników zgodnie z polityką bezpieczeństwa.</li>
+      </ul>
+    `
+  },
+  osint_9: {
+    navLabel: "5.9 FININT i rejestry publiczne",
+    eyebrow: "Część 5 • OSINT • Moduł 5.9",
+    title: "Śledztwa biznesowe (FININT): rejestry, beneficjenci i zamówienia",
+    nextView: "osint_10",
+    nextLabel: "Dalej: 5.10 Transport i dane przestrzenne →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rejestr / Serwis</th><th>Zakres</th><th>Zastosowanie</th></tr></thead>
+          <tbody>
+            <tr><td><code>ekrs.ms.gov.pl</code></td><td>Krajowy Rejestr Sądowy</td><td>Organy spółek, kapitał, sprawozdania.</td></tr>
+            <tr><td><code>ceidg.gov.pl</code></td><td>Jednoosobowe działalności</td><td>Weryfikacja statusu i PKD.</td></tr>
+            <tr><td><code>crbr.mf.gov.pl</code></td><td>Beneficjenci rzeczywiści</td><td>Analiza struktur własnościowych (AML/KYC).</td></tr>
+            <tr><td><code>ezamowienia.gov.pl</code> / TED</td><td>Przetargi publiczne</td><td>Ocena ryzyk dostawców i powiązań.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="clean">
+        <li><strong>Due diligence dostawców:</strong> weryfikacja ciągłości zmian w zarządzie, powiązań adresowych i ewentualnych sankcji przed podpisaniem umowy powierzenia (RODO art. 28).</li>
+      </ul>
+    `
+  },
+  osint_10: {
+    navLabel: "5.10 Transport i dane przestrzenne",
+    eyebrow: "Część 5 • OSINT • Moduł 5.10",
+    title: "Telemetria otwarta: ADS-B, AIS, kamery miejskie i teledetekcja",
+    nextView: "osint_11",
+    nextLabel: "Dalej: 5.11 Dark Web i Tor →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Warstwa</th><th>Przykładowe źródła</th><th>Ograniczenia</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Lotnictwo (ADS-B)</strong></td><td><code>globe.adsbexchange.com</code>, Flightradar24</td><td>Brak transpondera lub opóźnienia w strefach.</td></tr>
+            <tr><td><strong>Żegluga (AIS)</strong></td><td>MarineTraffic, VesselFinder</td><td>Wyłączanie nadajników, spoofing pozycji.</td></tr>
+            <tr><td><strong>Satelity / EO</strong></td><td>Copernicus Browser, NASA Worldview</td><td>Zachmurzenie, rozdzielczość czasowa.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="clean">
+        <li><strong>Korelacja sygnałów:</strong> pozycję jednostki warto zestawiać z danymi portowymi, pogodą oraz zdjęciami SAR/optycznymi.</li>
+      </ul>
+    `
+  },
+  osint_11: {
+    navLabel: "5.11 Dark Web i Tor",
+    eyebrow: "Część 5 • OSINT • Moduł 5.11",
+    title: "Bezpieczne badanie sieci nakładkowych (Tor) i ryzyk prawnych",
+    nextView: "osint_12",
+    nextLabel: "Dalej: 5.12 Raportowanie i wizualizacja →",
+    html: `
+      <ul class="clean">
+        <li><strong>Weryfikacja i ryzyka:</strong> fałszywe lustra, dezinformacja, operacje służb oraz zakazy prawne związane z nielegalnymi materiałami.</li>
+        <li><strong>Mandat i eskalacja:</strong> sprawy z zakresu wycieków lub wymuszeń należy przekazywać do CSIRT / organów ścigania.</li>
+      </ul>
+      <div class="info-box danger"><strong>Zakaz pobierania i redystrybucji:</strong> W badaniach threat intelligence nie należy pobierać ani przechowywać nielegalnych zbiorów danych — należy ograniczyć się do autoryzowanych źródeł i raportowania incydentu.</div>
+    `
+  },
+  osint_12: {
+    navLabel: "5.12 Raportowanie i wizualizacja",
+    eyebrow: "Część 5 • OSINT • Moduł 5.12",
+    title: "Warsztat analityka: grafy powiązań, macierze dowodowe i raportowanie",
+    nextView: "quiz_osint",
+    nextLabel: "Dalej: Test OSINT (8) →",
+    html: `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Element raportu</th><th>Cel</th><th>Narzędzia / Formaty</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Graf powiązań</strong></td><td>Wizualizacja relacji domen, osób i podmiotów</td><td>Maltego, Obsidian, draw.io</td></tr>
+            <tr><td><strong>Macierz dowodowa</strong></td><td>Śledczy ślad źródła, daty i poziomu ufności</td><td>Markdown, CSV, JSON</td></tr>
+            <tr><td><strong>Oś czasu (UTC)</strong></td><td>Uporządkowanie zdarzeń i korelacja incydentu</td><td>Timeline CSV, SIEM / DFIR</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>id,data_utc,zrodlo,artefakt,pewnosc,uwagi
+OS-01,2026-12-31T00:15:00Z,crt.sh,*.example.org,wysoka,potwierdzony wpis CT</code></pre>
+    `
+  }
+});
+
+window.SAFEHUB_DATA.quizzes.push({
+  key: "osint",
+  navLabel: "🕵️ Test OSINT (8)",
+  title: "Test OSINT — Biały Wywiad (8 pytań)",
+  isTF: false,
+  questions: [
+    { q: "Co jest kluczową cechą źródeł OSINT?", opts: ["Jawny i legalny dostęp bez omijania zabezpieczeń", "Wykorzystywanie exploitów do pobrania baz", "Przechwytywanie ruchu na łączu ISP", "Fałszowanie rejestrów urzędowych"], a: 0, exp: "OSINT opiera się na jawnych, legalnie dostępnych źródłach i ich korelacji." },
+    { q: "Co oznacza zasada corroboration w analizie wywiadowczej?", opts: ["Potwierdzanie ustaleń w niezależnych źródłach", "Ukrywanie daty pobrania dowodów", "Usuwanie metadanych z raportu końcowego", "Automatyczne uznawanie treści z mediów społecznościowych za fakt"], a: 0, exp: "Weryfikacja krzyżowa ogranicza wpływ dezinformacji i błędów pojedynczego źródła." },
+    { q: "Na czym polega chronolokalizacja w IMINT/GEOINT?", opts: ["Ustalaniu przybliżonego czasu wykonania materiału m.in. przez cienie i warunki", "Szyfrowaniu pliku EXIF", "Skanowaniu portów serwera DNS", "Wyszukiwaniu numeru KRS"], a: 0, exp: "Analiza cieni, oświetlenia i sezonowości pomaga oszacować czas zdarzenia." },
+    { q: "Jaki jest główny cel sanityzacji metadanych przed publikacją dokumentu?", opts: ["Zapobieganie wyciekowi informacji o autorach, urządzeniach i ścieżkach", "Zwiększenie rozdzielczości zdjęć", "Przyspieszenie indeksowania w DNS", "Wymuszenie certyfikatu HSTS"], a: 0, exp: "Metadane potrafią ujawnić wewnętrzne nazwy, narzędzia lub lokalizację." },
+    { q: "Dlaczego w śledztwach w sieci Tor wymagana jest szczególna ostrożność?", opts: ["Ze względu na ryzyko dezinformacji, złośliwych zasobów i ograniczeń prawnych", "Ponieważ ruch w Torze jest zawsze szyfrowany na poziomie aplikacji bez ryzyka", "Ponieważ wyszukiwarki automatycznie weryfikują tożsamość autorów", "Ponieważ nie występują tam fałszywe zgłoszenia"], a: 0, exp: "Anonimowość warstwy transportowej nie gwarantuje wiarygodności treści ani legalności materiału." },
+    { q: "Co wnosi Certificate Transparency do rekonesansu infrastruktury?", opts: ["Jawny wgląd w historię wystawionych certyfikatów i powiązanych nazw domenowych", "Możliwość unieważnienia cudzego certyfikatu", "Bezpośredni dostęp do panelu administracyjnego CA", "Zastąpienie strefy DNSSEC"], a: 0, exp: "Logi CT pomagają wykrywać nowe lub nieoczekiwane subdomeny i certyfikaty." },
+    { q: "Jakie ryzyko wiąże się z nadmierną korelacją aliasów (username enumeration)?", opts: ["Ułatwienie profilowania, targetowanego phishingu i ataków na poświadczenia", "Zmniejszenie liczby fałszywych alarmów w SIEM", "Automatyczne włączenie FIDO2 na kontach", "Poprawa integralności rekordów WHOIS"], a: 0, exp: "Łączenie profili zwiększa ryzyko dla prywatności i bezpieczeństwa kont." },
+    { q: "Co powinno znaleźć się w rzetelnym raporcie OSINT?", opts: ["Źródła, daty pozyskania, ocena ufności, ograniczenia i oś czasu", "Wyłącznie zrzuty ekranu bez kontekstu", "Surowe hasła znalezione w sieci", "Dane wrażliwe bez uzasadnienia celu"], a: 0, exp: "Przejrzystość metodyki i ograniczeń pozwala ocenić wartość dowodową raportu." }
+  ]
+});
+
+window.SAFEHUB_DATA.encyklopedia.push(
+  { t: "OSINT", c: "OSINT", d: "Open-Source Intelligence — pozyskiwanie, weryfikacja i korelacja informacji z jawnych, legalnych źródeł." },
+  { t: "SOCMINT", c: "OSINT", d: "Analiza aktywności, treści i powiązań w mediach społecznościowych z oceną autentyczności." },
+  { t: "IMINT / GEOINT", c: "OSINT", d: "Analiza obrazów, wideo i danych przestrzennych w celu identyfikacji obiektów, lokalizacji i czasu." },
+  { t: "FININT", c: "OSINT", d: "Analiza jawnych rejestrów gospodarczych, powiązań kapitałowych, zamówień i przepływów." },
+  { t: "OPSEC (OSINT)", c: "OSINT", d: "Separacja środowisk, tożsamości i telemetrii badawczej chroniąca przed ujawnieniem intencji lub tożsamości." },
+  { t: "Corroboration", c: "OSINT", d: "Weryfikacja krzyżowa ustaleń w co najmniej dwóch niezależnych źródłach przed uznaniem hipotezy za fakt." },
+  { t: "ADS-B / AIS", c: "OSINT", d: "Otwarte systemy telemetrii pozycji odpowiednio statków powietrznych (ADS-B) oraz jednostek morskich (AIS)." }
+);
+
+// Zadania praktyczne OSINT (weryfikacja, dobór źródeł, OPSEC, raportowanie)
+window.SAFEHUB_DATA.osintLabs = [
+  {
+    id: "lab_1",
+    title: "Zadanie 1: Dobór źródła do mapowania subdomen",
+    domain: "Infrastruktura / CT",
+    briefing: "Audytujesz zewnętrzną powierzchnię ataku domeny przed wdrożeniem nowego certyfikatu TLS bez wysyłania aktywnego skanu portów.",
+    options: [
+      { t: "Przegląd logów Certificate Transparency i rekordów DNS/DMARC", ok: true, fb: "Właściwy kierunek: pasywna weryfikacja logów CT i wpisów DNS." },
+      { t: "Aktywne skanowanie wszystkich portów i exploitacja usług", ok: false, fb: "Poza zakresem OSINT i bez autoryzacji narusza zasady bezpieczeństwa." },
+      { t: "Odczyt prywatnej strefy z panelu rejestratora bez uprawnień", ok: false, fb: "Niedozwolony dostęp do zasobów chronionych." }
+    ]
+  },
+  {
+    id: "lab_2",
+    title: "Zadanie 2: Weryfikacja klatki z incydentu",
+    domain: "IMINT / GEOINT",
+    briefing: "W raporcie pojawia się zdjęcie zdarzenia bez metadanych EXIF. Jak oceniasz wiarygodność miejsca i czasu?",
+    options: [
+      { t: "Korelacja architektury, znaków, cieni i archiwalnych map przed publikacją wniosku", ok: true, fb: "Weryfikacja krzyżowa ogranicza ryzyko błędu i manipulacji." },
+      { t: "Przyjęcie opisu z posta jako faktu o wysokiej pewności", ok: false, fb: "Pojedynczy wpis bez korelacji ma niską wartość dowodową." },
+      { t: "Kadrowanie i publikacja bez wskazania ograniczeń", ok: false, fb: "Brak kontekstu i zastrzeżeń zaniża rzetelność analizy." }
+    ]
+  },
+  {
+    id: "lab_3",
+    title: "Zadanie 3: Due diligence dostawcy",
+    domain: "FININT",
+    briefing: "Organizacja planuje powierzyć przetwarzanie danych zewnętrznemu podmiotowi. Jakie kroki jawne wykonujesz?",
+    options: [
+      { t: "Sprawdzenie rejestrów gospodarczych, beneficjentów, zamówień i spójności danych", ok: true, fb: "Jawne rejestry wspierają ocenę ryzyka i zgodności." },
+      { t: "Publikacja danych osobowych członków zarządu w notatce zewnętrznej", ok: false, fb: "Naruszenie zasad minimalizacji i prywatności." },
+      { t: "Pominięcie weryfikacji zmian właścicielskich", ok: false, fb: "Pominięcie historii rejestrowej ukrywa ryzyka powiązań." }
+    ]
+  },
+  {
+    id: "lab_4",
+    title: "Zadanie 4: Higiena publikacji dokumentu",
+    domain: "Metadane / OPSEC",
+    briefing: "Przygotowujesz publiczny załącznik PDF po analizie wewnętrznej.",
+    options: [
+      { t: "Usunięcie metadanych, komentarzy i weryfikacja hasza pliku końcowego", ok: true, fb: "Sanityzacja chroni przed wyciekiem ścieżek, autorów i narzędzi." },
+      { t: "Pozostawienie pełnej historii edycji i komentarzy roboczych", ok: false, fb: "Zwiększa ryzyko ujawnienia informacji wrażliwych." },
+      { t: "Zmiana nazwy pliku bez czyszczenia tagów", ok: false, fb: "Zmiana nazwy nie usuwa metadanych z wnętrza pliku." }
+    ]
+  },
+  {
+    id: "lab_5",
+    title: "Zadanie 5: Eskalacja znaleziska z sieci Tor",
+    domain: "Dark Web / Ryzyko",
+    briefing: "Podczas monitoringu zagrożeń pojawia się wzmianka o rzekomym wycieku danych.",
+    options: [
+      { t: "Dokumentacja wskaźników, ocena ryzyka i przekazanie do CSIRT/IOD bez pobierania nielegalnych paczek", ok: true, fb: "Bezpieczna obsługa incydentu z zachowaniem granic prawnych." },
+      { t: "Pobranie i redystrybucja archiwum w celu 'sprawdzenia zawartości'", ok: false, fb: "Naraża na złośliwy kod oraz naruszenia prawne." },
+      { t: "Ignorowanie sygnału bez wpisu do rejestru", ok: false, fb: "Brak triażu opóźnia reakcję obronną." }
+    ]
+  }
+];
